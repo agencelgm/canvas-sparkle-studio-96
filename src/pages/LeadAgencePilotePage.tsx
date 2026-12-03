@@ -1,13 +1,12 @@
 import { acceptOffer } from "@/lib/ghlOffer";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Hourglass, MessageCircle, Play, Users, X, ArrowDown } from "lucide-react";
 import { trackAbEvent, useAbTest } from "@/hooks/useAbTest";
 import ScoreResultBadge from "@/components/diagnostic/ScoreResultBadge";
 import LeadShell from "@/components/lead/LeadShell";
-import { leadAgenceConfig, piloteWhatsappUrl } from "@/data/leadAgenceConfig";
+import { leadAgenceConfig, NON_QUALIFIED_WEBINAR_URL, piloteWhatsappUrl } from "@/data/leadAgenceConfig";
 import { piloteDeclineLabel, piloteSales as S } from "@/data/piloteContent";
 
 const UNLOCK_KEY = "lgm-pilote-video-unlocked";
@@ -20,14 +19,15 @@ const Choices = ({ cta, onYes, onNo }: { cta: string; onYes: () => void; onNo: (
       <MessageCircle aria-hidden="true" className="h-4 w-4" />
       {cta}
     </a>
-    <Link
-      to={leadAgenceConfig.formationFacebookPath}
+    <a
+      href={NON_QUALIFIED_WEBINAR_URL}
       onClick={onNo}
       className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-platinum/20 px-5 py-3.5 text-sm font-semibold text-platinum/80 transition-colors hover:border-bronze/50 hover:text-platinum"
     >
       {piloteDeclineLabel}
       <ArrowRight aria-hidden="true" className="h-4 w-4" />
-    </Link>
+    </a>
+    <p className="text-center text-xs text-platinum/60">Découvrez notre formation gratuite en direct</p>
   </div>
 );
 

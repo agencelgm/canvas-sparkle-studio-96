@@ -7,6 +7,15 @@ import programmePiloteAsset from "@/assets/programme-pilote.mp4.asset.json";
 import rendezVousQualificationAsset from "@/assets/rendez-vous-qualification.mp4.asset.json";
 import reponseBudgetFormationAsset from "@/assets/reponse-budget-formation.mp4.asset.json";
 
+export const NON_QUALIFIED_WEBINAR_URL = "https://clientsurdemande.com/webinaire-2027/formation-offerte?utm_source=agencelgm&utm_medium=non_qualifie";
+export const CABINETS_WEBINAR_URL = `${NON_QUALIFIED_WEBINAR_URL}&utm_campaign=cabinets`;
+
+export const getDiagnosticWebinarUrl = (qualified: boolean) =>
+  qualified === false ? NON_QUALIFIED_WEBINAR_URL : null;
+
+export const getCabinetWebinarUrl = (tier: "ok" | "low") =>
+  tier === "low" ? CABINETS_WEBINAR_URL : null;
+
 export const leadAgenceConfig = {
   // Formulaire de qualification GoHighLevel.
   ghlFormId: "gh8AD48uUTKRQ2OVU2Hp",

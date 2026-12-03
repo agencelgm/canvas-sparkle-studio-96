@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cabinetLeadConfig } from "@/data/cabinetLeadConfig";
+import { getCabinetWebinarUrl } from "@/data/leadAgenceConfig";
 import { siteContact } from "@/data/publicContent";
 
 const formatAmount = (amount: number) => `${new Intl.NumberFormat("fr-FR").format(amount)} FCFA`;
@@ -239,6 +240,11 @@ const CabinetQualificationForm = () => {
       });
       if (error) throw error;
       const tier = monthlyBudget >= cabinetLeadConfig.qualifiedMinBudget ? "ok" : "low";
+      const webinarUrl = getCabinetWebinarUrl(tier);
+      if (webinarUrl) {
+        window.location.assign(webinarUrl);
+        return;
+      }
       navigate(`${cabinetLeadConfig.merciPath}?b=${tier}`);
     } catch {
       setSubmitState("error");

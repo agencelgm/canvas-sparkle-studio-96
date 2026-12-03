@@ -1,6 +1,6 @@
 /** Textes de la page de vente du programme pilote (version B). Ne contient que des faits fournis par LGM. */
 export const piloteDeclineLabel =
-  "Non, je laisse passer ma place : je ne suis pas prêt à développer mon entreprise maintenant";
+  "Non, mon budget ne me permet pas de rejoindre le programme pilote actuellement";
 
 export const piloteSales = {
   kicker: "Programme pilote",

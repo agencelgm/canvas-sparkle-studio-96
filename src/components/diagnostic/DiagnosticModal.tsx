@@ -1,4 +1,5 @@
 import { rememberSubmission } from "@/lib/ghlOffer";
+import { getDiagnosticWebinarUrl } from "@/data/leadAgenceConfig";
 import { firePixelLeadOnce, readFbCookie } from "@/lib/facebookPixel";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { createPortal } from "react-dom";
@@ -159,8 +160,8 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
         fbc: readFbCookie("_fbc"),
       },
     });
-    setSending(false);
     if (error || !data) {
+      setSending(false);
       setSendError("L'envoi n'a pas abouti. Verifiez votre connexion et reessayez.");
       return;
     }
@@ -171,6 +172,12 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
       }));
     } catch { /* stockage indisponible */ }
     if (data.fbEventId) firePixelLeadOnce(data.fbEventId);
+    const webinarUrl = getDiagnosticWebinarUrl(data.qualified);
+    if (webinarUrl) {
+      window.location.assign(webinarUrl);
+      return;
+    }
+    setSending(false);
     setResult({ score: data.score, qualified: data.qualified, tier: data.tier });
     go(resultStep);
   };

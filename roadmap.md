@@ -1,5 +1,7 @@
 # Roadmap refonte publique LGM
 
+- [x] Rediriger les non-qualifiés et les refus pilote vers le webinaire gratuit ; conserver les qualifiés, vérifier tests et aperçu sans publication.
+
 - [x] Shell public (typo Barlow Condensed/Manrope, nav, footer, focus)
 - [x] Accueil systeme + diagramme ACF
 - [x] Page /systeme-acquisition

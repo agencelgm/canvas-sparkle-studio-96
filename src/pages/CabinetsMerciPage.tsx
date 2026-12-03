@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
 import { cabinetLeadConfig } from "@/data/cabinetLeadConfig";
+import { CABINETS_WEBINAR_URL } from "@/data/leadAgenceConfig";
 import { siteContact } from "@/data/publicContent";
 
 const whatsappBookingUrl = `${siteContact.whatsapp}?text=${encodeURIComponent(
@@ -76,6 +77,13 @@ const CabinetsMerciPage = () => {
           </div>
 
           <div className="mt-10 space-y-8">
+            {!isQualified && (
+              <div className="text-center">
+                <a href={CABINETS_WEBINAR_URL} className="btn-cobalt w-full sm:w-auto">
+                  Participer à la formation gratuite en direct
+                </a>
+              </div>
+            )}
             {isQualified && (
               <div className="public-card p-3 md:p-6">
                 <p className="section-kicker mb-2">Étape 1 — Réservez votre appel</p>
