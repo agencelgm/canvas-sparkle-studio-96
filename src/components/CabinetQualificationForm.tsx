@@ -242,6 +242,16 @@ const CabinetQualificationForm = () => {
       const tier = monthlyBudget >= cabinetLeadConfig.qualifiedMinBudget ? "ok" : "low";
       const webinarUrl = getCabinetWebinarUrl(tier);
       if (webinarUrl) {
+        if (tier === "low") {
+          try {
+            await Promise.race([
+              supabase.functions.invoke("cabinet-nq-invite", { body: { email: formData.email.trim() } }),
+              new Promise((resolve) => setTimeout(resolve, 4000)),
+            ]);
+          } catch {
+            // L'invitation ne doit jamais bloquer la redirection.
+          }
+        }
         window.location.assign(webinarUrl);
         return;
       }

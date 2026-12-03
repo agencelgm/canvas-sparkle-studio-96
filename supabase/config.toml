@@ -11,3 +11,5 @@ project_id = "wawscgfibbbxnvpvkwas"
     verify_jwt = false
   [functions.ghl-webhook]
     verify_jwt = false
+  [functions.cabinet-nq-invite]
+    verify_jwt = false
