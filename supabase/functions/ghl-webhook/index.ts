@@ -6,6 +6,7 @@ import { z } from "npm:zod@3";
 import { computeDiagnosticScore } from "../_shared/diagnosticScore.ts";
 import { optionLabels } from "../_shared/labels.ts";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";
+import { notifyNqInvite } from "../_shared/nqInvite.ts";
 
 const opt = (vals: [string, ...string[]]) => z.enum(vals).optional();
 
@@ -141,6 +142,7 @@ Deno.serve(async (req) => {
   if (!result.qualified) {
     ghlStatus = "held";
     await supabase.from("qualification_submissions").update({ answers: { ...a, breakdown: result.breakdown, ghl_payload: ghlPayload } }).eq("id", row.id);
+    await notifyNqInvite("inviter", ghlPayload);
   } else if (url) {
     try {
       const res = await fetch(url, {

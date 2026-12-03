@@ -5,6 +5,7 @@ import { z } from "npm:zod@3";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";
 import { optionLabels } from "../_shared/labels.ts";
 import { buildOfferPayload } from "../_shared/ghlOfferPayload.ts";
+import { notifyNqInvite } from "../_shared/nqInvite.ts";
 
 const Body = z.object({ submissionId: z.string().uuid(), offer: z.enum(["pilote", "formation"]) });
 const json = (data: unknown, status = 200) =>
@@ -47,6 +48,7 @@ Deno.serve(async (req) => {
       const hub = await sendLeadToHub(leadFromRow(full, optionLabels as any));
       await supabase.from("qualification_submissions").update({ hub_task_status: hub === "duplicate" ? "sent" : hub }).eq("id", submissionId);
     }
+    await notifyNqInvite("offre_acceptee", payload);
   }
   const next = result.startsWith("sent_") ? [status === "held" ? "" : status, result].filter(Boolean).join(",") : status;
   await supabase.from("qualification_submissions").update({ ghl_status: next }).eq("id", submissionId);
