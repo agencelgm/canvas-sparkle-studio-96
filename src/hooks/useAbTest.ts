@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AbPageKey = "lead-agence-marketing" | "rendez-vous" | "programme-pilote" | "formation-facebook" | "groupe-whatsapp";
+export type AbPageKey = "lead-agence-marketing" | "lead-cabinets-comptables" | "rendez-vous" | "programme-pilote" | "formation-facebook" | "groupe-whatsapp";
 export type AbContent = { headline?: string; subtitle?: string; cta?: string; layout?: "full" | "short" | "video" | "sales" };
 type Assignment = { experimentId: string; variant: "a" | "b"; content: AbContent };
 

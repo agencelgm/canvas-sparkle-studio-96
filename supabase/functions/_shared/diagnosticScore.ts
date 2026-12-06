@@ -13,6 +13,10 @@ export type DiagnosticAnswers = {
   /** Confirmation demandee si "oui" a 270 000 FCFA avec un CA < 1M */
   confirmMinimum?: "oui" | "non";
   decision?: string;
+  /** Champs propres au parcours des cabinets comptables. */
+  cabinetName?: string;
+  teamSize?: "solo" | "2_5" | "6_10" | "plus_10";
+  acquisition?: "bouche_oreille" | "reseau" | "publicite" | "autre";
 };
 
 export const SCORE_TABLE = {

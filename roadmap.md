@@ -1,5 +1,7 @@
 # Roadmap refonte publique LGM
 
+- [x] Créer et vérifier /lead-cabinets-comptables avec qualification, score, suivi et identifiants GoHighLevel dédiés ; publication demandée.
+
 - [x] Rediriger les non-qualifiés et les refus pilote vers le webinaire gratuit ; conserver les qualifiés, vérifier tests et aperçu sans publication.
 
 - [x] Shell public (typo Barlow Condensed/Manrope, nav, footer, focus)

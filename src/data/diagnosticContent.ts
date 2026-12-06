@@ -1,19 +1,21 @@
 import {
   Building2, Factory, Store, Briefcase, HeartPulse, Shapes,
-  Target, BarChart3, FileText, Megaphone, Ban,
+  Target, BarChart3, FileText, Megaphone, Ban, Users, Network,
   type LucideIcon,
 } from "lucide-react";
 
 export type Option = { value: string; label: string; hint?: string; icon?: LucideIcon };
 
 export type QuestionStep = {
-  id: "sector" | "objective" | "invested" | "pastBudget" | "minimum" | "budgetRange" | "revenue" | "confirmMinimum" | "decision";
+  id: "sector" | "objective" | "invested" | "pastBudget" | "minimum" | "budgetRange" | "revenue" | "confirmMinimum" | "decision" | "cabinetName" | "teamSize" | "acquisition";
   kicker: string;
   title: [string, string, string?]; // avant, mot cle, apres
   subtitle: string;
   layout: "tiles" | "rows" | "compact";
   options: Option[];
   info?: string;
+  kind?: "text";
+  placeholder?: string;
 };
 
 
@@ -134,6 +136,70 @@ export const questionSteps: QuestionStep[] = [
       { value: "moi", label: "C'est moi qui decide", hint: "Je valide seul les investissements marketing." },
       { value: "associe", label: "Je decide avec un associe", hint: "Nous validons a deux." },
       { value: "autre", label: "Quelqu'un d'autre decide", hint: "Je prepare le dossier pour un decideur." },
+    ],
+  },
+];
+
+export const cabinetQuestionSteps: QuestionStep[] = [
+  {
+    id: "cabinetName",
+    kicker: "Votre cabinet",
+    title: ["Quel est le ", "nom de votre cabinet", " ?"],
+    subtitle: "Indiquez le nom que vos clients connaissent.",
+    layout: "rows",
+    kind: "text",
+    placeholder: "Ex. Cabinet Konan & Associés",
+    options: [],
+  },
+  {
+    id: "teamSize",
+    kicker: "Votre équipe",
+    title: ["Combien de personnes composent ", "votre équipe", " ?"],
+    subtitle: "Les associés et les collaborateurs compris.",
+    layout: "compact",
+    options: [
+      { value: "solo", label: "1 personne", icon: Users },
+      { value: "2_5", label: "2 à 5 personnes", icon: Users },
+      { value: "6_10", label: "6 à 10 personnes", icon: Users },
+      { value: "plus_10", label: "Plus de 10 personnes", icon: Users },
+    ],
+  },
+  {
+    id: "acquisition",
+    kicker: "Votre acquisition",
+    title: ["Comment votre cabinet trouve-t-il ", "ses clients aujourd’hui", " ?"],
+    subtitle: "Choisissez votre principal canal d’acquisition.",
+    layout: "rows",
+    options: [
+      { value: "bouche_oreille", label: "Bouche-à-oreille", icon: Users },
+      { value: "reseau", label: "Réseau et recommandations", icon: Network },
+      { value: "publicite", label: "Publicité", icon: Megaphone },
+      { value: "autre", label: "Autre", icon: Shapes },
+    ],
+  },
+  {
+    id: "invested",
+    kicker: "Votre expérience",
+    title: ["Avez-vous déjà fait de la ", "publicité en ligne", " ?"],
+    subtitle: "Facebook, Instagram, Google, LinkedIn ou TikTok.",
+    layout: "rows",
+    options: [
+      { value: "oui", label: "Oui", icon: Megaphone },
+      { value: "non", label: "Non", icon: Ban },
+    ],
+  },
+  {
+    id: "budgetRange",
+    kicker: "Votre budget",
+    title: ["Quel budget publicitaire mensuel votre cabinet peut-il ", "y consacrer", " ?"],
+    subtitle: "Choisissez la tranche qui correspond à votre situation actuelle.",
+    layout: "compact",
+    info: "Notre accompagnement complet démarre à 270 000 FCFA par mois, publicité et gestion comprises.",
+    options: [
+      { value: "moins_100k", label: "Moins de 100 000 FCFA" },
+      { value: "100k_200k", label: "100 000 à 200 000 FCFA" },
+      { value: "200k_270k", label: "200 000 à 270 000 FCFA" },
+      { value: "plus_270k", label: "270 000 FCFA ou plus" },
     ],
   },
 ];

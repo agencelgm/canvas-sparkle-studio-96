@@ -2,7 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
-const PAGE_KEYS = ["lead-agence-marketing", "rendez-vous", "programme-pilote", "formation-facebook", "groupe-whatsapp"] as const;
+const PAGE_KEYS = ["lead-agence-marketing", "lead-cabinets-comptables", "rendez-vous", "programme-pilote", "formation-facebook", "groupe-whatsapp"] as const;
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("config"), pageKey: z.enum(PAGE_KEYS) }),

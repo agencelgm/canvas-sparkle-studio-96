@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const PAGES: { key: string; name: string; path: string }[] = [
   { key: "lead-agence-marketing", name: "Page campagne", path: "/lead-agence-marketing" },
+  { key: "lead-cabinets-comptables", name: "Cabinets comptables", path: "/lead-cabinets-comptables" },
   { key: "rendez-vous", name: "Rendez-vous (qualifiés)", path: "/lead-agence-marketing/rendez-vous" },
   { key: "programme-pilote", name: "Programme pilote (non qualifiés)", path: "/lead-agence-marketing/programme-pilote" },
   { key: "formation-facebook", name: "Formation Facebook", path: "/lead-agence-marketing/formation-facebook" },
@@ -14,6 +15,7 @@ const PAGES: { key: string; name: string; path: string }[] = [
 ];
 const CONVERSION: Record<string, string> = {
   "lead-agence-marketing": "prospect qualifié (65+)",
+  "lead-cabinets-comptables": "cabinet qualifié",
   "rendez-vous": "rendez-vous réservé",
   "programme-pilote": "clic « Oui, je veux une place »",
   "formation-facebook": "clic sur la réservation",

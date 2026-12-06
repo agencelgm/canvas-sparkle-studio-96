@@ -69,6 +69,9 @@ export function leadFromRow(r: Row, labels: Record<string, Record<string, string
     id: r.id, name: r.name, email: r.email, phone: r.phone, tier, score: r.score, createdAt: r.created_at,
     details: {
       "Secteur": r.industry,
+      "Cabinet": a.cabinetName ?? "",
+      "Taille de l'équipe": a.teamSize ?? "",
+      "Acquisition actuelle": a.acquisition ?? "",
       "Entreprise": r.company_name ?? "",
       "Lieu": r.location,
       "Objectif 90 jours": r.objective_90_days,

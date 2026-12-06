@@ -4,6 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { computeDiagnosticScore } from "../_shared/diagnosticScore.ts";
+import { CABINET_GHL_SOURCE, CABINET_GHL_TAG, cabinetAcquisitionLabels, cabinetTeamLabels, computeCabinetDiagnosticScore, isCabinetLead } from "../_shared/cabinetDiagnostic.ts";
 import { optionLabels } from "../_shared/labels.ts";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";
 import { notifyNqInvite } from "../_shared/nqInvite.ts";
@@ -33,6 +34,9 @@ const Body = z.object({
     revenue: opt(["moins_1m", "1m_5m", "5m_20m", "plus_20m"]),
     confirmMinimum: opt(["oui", "non"]),
     decision: opt(["moi", "associe", "autre"]),
+    cabinetName: z.string().trim().max(120).optional(),
+    teamSize: opt(["solo", "2_5", "6_10", "plus_10"]),
+    acquisition: opt(["bouche_oreille", "reseau", "publicite", "autre"]),
   }),
 });
 
@@ -52,7 +56,8 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   const d = parsed.data;
   const a = d.answers;
-  const result = computeDiagnosticScore(a);
+  const cabinetLead = isCabinetLead(d.sourcePage);
+  const result = cabinetLead ? computeCabinetDiagnosticScore(a) : computeDiagnosticScore(a);
   const fullName = `${d.firstName} ${d.lastName}`.trim();
   const rangeValue: Record<string, number> = { moins_100k: 50000, "100k_200k": 150000, "200k_270k": 235000, plus_270k: 270000 };
   const budgetNormalized = a.minimum === "oui" ? 270000 : rangeValue[a.budgetRange ?? ""] ?? 0;
@@ -66,15 +71,15 @@ Deno.serve(async (req) => {
       email: d.email,
       phone: d.phone,
       has_business: true,
-      industry: optionLabels.sector[a.sector ?? ""] ?? "Non precise",
-      location: "Cote d'Ivoire",
+      industry: cabinetLead ? "Cabinet comptable" : optionLabels.sector[a.sector ?? ""] ?? "Non precise",
+      location: cabinetLead ? "Abidjan, Cote d'Ivoire" : "Cote d'Ivoire",
       service: "diagnostic-popup",
       has_invested_marketing: a.invested ? a.invested === "oui" : null,
       past_marketing_budget_raw: a.pastBudget ? optionLabels.pastBudget[a.pastBudget] : null,
-      objective_90_days: a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "Non precise",
-      budget_raw: optionLabels.minimum[a.minimum ?? ""] ?? "Non precise",
+      objective_90_days: cabinetLead ? "Recevoir des prospects qualifies pour le cabinet" : a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "Non precise",
+      budget_raw: cabinetLead ? optionLabels.budgetRange[a.budgetRange ?? ""] ?? "Non precise" : optionLabels.minimum[a.minimum ?? ""] ?? "Non precise",
       budget_normalized: budgetNormalized,
-      can_invest_minimum: a.minimum === "oui",
+      can_invest_minimum: cabinetLead ? a.budgetRange === "plus_270k" : a.minimum === "oui",
       monthly_revenue_band: a.revenue ?? null,
       eligibility_status: statusLabel,
       budget_band: a.budgetRange ?? (a.minimum === "oui" ? "plus_270k" : null),
@@ -121,12 +126,18 @@ Deno.serve(async (req) => {
           status: statusLabel,
           programme_pilote: result.tier === "pilot",
           fb_qualifie: result.qualified ? "oui" : "non",
-          tags: ["diagnostic-site", result.qualified ? "lead-qualifie" : "lead-non-qualifie", statusLabel.replace(/_/g, "-"), ...(d.variant ? [`lp-version-${d.variant}`] : [])],
-          secteur: optionLabels.sector[a.sector ?? ""] ?? "",
-          objectif: a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "",
+          tags: ["diagnostic-site", result.qualified ? "lead-qualifie" : "lead-non-qualifie", statusLabel.replace(/_/g, "-"), ...(d.variant ? [`lp-version-${d.variant}`] : []), ...(cabinetLead ? [CABINET_GHL_TAG] : [])],
+          ...(cabinetLead ? {
+            source: CABINET_GHL_SOURCE,
+            nom_cabinet: a.cabinetName ?? "",
+            taille_equipe: cabinetTeamLabels[a.teamSize ?? ""] ?? "",
+            acquisition_actuelle: cabinetAcquisitionLabels[a.acquisition ?? ""] ?? "",
+          } : {}),
+          secteur: cabinetLead ? "Cabinet comptable" : optionLabels.sector[a.sector ?? ""] ?? "",
+          objectif: cabinetLead ? "Recevoir des prospects qualifies pour le cabinet" : a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "",
           deja_investi: a.invested ?? "",
           budget_pub_mensuel: a.pastBudget ? optionLabels.pastBudget[a.pastBudget] : "",
-          budget_270k: optionLabels.minimum[a.minimum ?? ""] ?? "",
+          budget_270k: cabinetLead ? optionLabels.budgetRange[a.budgetRange ?? ""] ?? "" : optionLabels.minimum[a.minimum ?? ""] ?? "",
           budget_tranche: optionLabels.budgetRange[a.budgetRange ?? ""] ?? "",
           budget_mensuel_estime: budgetNormalized,
           chiffre_affaires: optionLabels.revenue[a.revenue ?? ""] ?? "",
@@ -196,8 +207,8 @@ Deno.serve(async (req) => {
   if (result.qualified) {
     const data = {
       name: fullName, phone: d.phone, email: d.email,
-      sector: optionLabels.sector[a.sector ?? ""] ?? "",
-      objective: a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "",
+      sector: cabinetLead ? "Cabinet comptable" : optionLabels.sector[a.sector ?? ""] ?? "",
+      objective: cabinetLead ? "Recevoir des prospects qualifies pour le cabinet" : a.objectiveOther?.trim() || optionLabels.objective[a.objective ?? ""] || "",
       budget: a.minimum === "oui" ? "Oui (270 000 FCFA/mois)" : optionLabels.budgetRange[a.budgetRange ?? ""] ?? "",
       revenue: optionLabels.revenue[a.revenue ?? ""] ?? "",
       score: result.score,

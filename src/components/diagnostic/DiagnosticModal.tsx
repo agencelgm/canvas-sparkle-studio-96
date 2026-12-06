@@ -1,5 +1,5 @@
 import { rememberSubmission } from "@/lib/ghlOffer";
-import { getDiagnosticWebinarUrl } from "@/data/leadAgenceConfig";
+import { getCabinetWebinarUrl, getDiagnosticWebinarUrl } from "@/data/leadAgenceConfig";
 import { firePixelLeadOnce, readFbCookie } from "@/lib/facebookPixel";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { createPortal } from "react-dom";
@@ -12,8 +12,9 @@ import {
   ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Clock3, Info, Loader2, Lock, ShieldCheck, Sparkles, Target, X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { questionSteps, decisionBlocker, PILOT_WARNING, type QuestionStep } from "@/data/diagnosticContent";
+import { cabinetQuestionSteps, questionSteps, decisionBlocker, PILOT_WARNING, type QuestionStep } from "@/data/diagnosticContent";
 import { computeDiagnosticScore, QUALIFIED_THRESHOLD, type DiagnosticAnswers } from "@/lib/diagnosticScore";
+import { computeCabinetDiagnosticScore } from "@/lib/cabinetDiagnostic";
 
 const countries = [
   { code: "+225", label: "CI" }, { code: "+221", label: "SN" }, { code: "+223", label: "ML" },
@@ -43,7 +44,8 @@ export function normalizePhone(raw: string, country: string): string {
 
 type Contact = { firstName: string; lastName: string; email: string; phone: string; country: string };
 
-const STAGES = ["Votre activite", "Publicite et budget", "Votre entreprise", "Vos coordonnees"];
+const AGENCE_STAGES = ["Votre activite", "Publicite et budget", "Votre entreprise", "Vos coordonnees"];
+const CABINET_STAGES = ["Votre cabinet", "Votre acquisition", "Votre budget", "Vos coordonnees"];
 
 const scoreLabel = (s: number) =>
   s >= 80 ? "Excellent potentiel" : s >= QUALIFIED_THRESHOLD ? "Bon niveau de compatibilite" : s >= 40 ? "Evolution en cours" : "Estimation en cours";
@@ -58,8 +60,10 @@ const readUtm = () => {
   return out;
 };
 
-const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentId }: { source: string | null; onClose: () => void; inline?: boolean; variant?: "a" | "b"; experimentId?: string }) => {
+const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentId, profile = "agence" }: { source: string | null; onClose: () => void; inline?: boolean; variant?: "a" | "b"; experimentId?: string; profile?: "agence" | "cabinets" }) => {
   const isOpen = source !== null && !inline;
+  const isCabinet = profile === "cabinets";
+  const stages = isCabinet ? CABINET_STAGES : AGENCE_STAGES;
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const [step, setStep] = useState(inline ? 1 : 0); // 0 accueil, 1..n questions, n+1 coordonnees, n+2 resultat
@@ -89,18 +93,18 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
 
   // Questions actives (on saute le budget passe si jamais investi)
   const questions = useMemo(
-    () => questionSteps.filter((q) => {
+    () => isCabinet ? cabinetQuestionSteps : questionSteps.filter((q) => {
       if (q.id === "pastBudget") return answers.invested === "oui";
       if (q.id === "budgetRange") return answers.minimum === "pas_encore" || answers.minimum === "discuter";
       if (q.id === "confirmMinimum") return answers.minimum === "oui" && answers.revenue === "moins_1m";
       return true;
     }),
-    [answers.invested, answers.minimum, answers.revenue],
+    [isCabinet, answers.invested, answers.minimum, answers.revenue],
   );
   const contactStep = questions.length + 1;
   const resultStep = questions.length + 2;
   const TOTAL = resultStep + 1;
-  const live = computeDiagnosticScore(answers);
+  const live = isCabinet ? computeCabinetDiagnosticScore(answers) : computeDiagnosticScore(answers);
   const score = result?.score ?? (step === 0 ? 0 : live.score);
 
   useEffect(() => {
@@ -172,7 +176,7 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
       }));
     } catch { /* stockage indisponible */ }
     if (data.fbEventId) firePixelLeadOnce(data.fbEventId);
-    const webinarUrl = getDiagnosticWebinarUrl(data.qualified);
+    const webinarUrl = isCabinet ? getCabinetWebinarUrl(data.qualified ? "ok" : "low") : getDiagnosticWebinarUrl(data.qualified);
     if (webinarUrl) {
       window.location.assign(webinarUrl);
       return;
@@ -198,7 +202,10 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
     live.flags.length ? "Certaines reponses sur le budget meritent d'etre precisees." : null,
   ].filter(Boolean) as string[];
 
-  const stageOf = (id: string) => (id === "sector" || id === "objective" ? 0 : id === "revenue" || id === "confirmMinimum" || id === "decision" ? 2 : 1);
+  const stageOf = (id: string) => {
+    if (isCabinet) return id === "cabinetName" || id === "teamSize" ? 0 : id === "budgetRange" ? 2 : 1;
+    return id === "sector" || id === "objective" ? 0 : id === "revenue" || id === "confirmMinimum" || id === "decision" ? 2 : 1;
+  };
   const stage = (() => {
     if (step >= resultStep) return { index: 3, fill: 1 };
     if (step === contactStep) return { index: 3, fill: 0.5 };
@@ -236,10 +243,12 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
         <>
           <motion.p variants={item} className="dx-kicker">Diagnostic gratuit</motion.p>
           <motion.h2 variants={item} id="dx-title" className="dx-title">
-            Sommes-nous l'agence qu'il vous faut ?
+            {isCabinet ? "Pouvons-nous aider votre cabinet ?" : "Sommes-nous l'agence qu'il vous faut ?"}
           </motion.h2>
           <motion.p variants={item} className="dx-sub">
-            4 petites sections pour savoir si notre accompagnement est adapte a votre entreprise.
+            {isCabinet
+              ? "4 petites sections pour savoir si notre accompagnement est adapté à votre cabinet."
+              : "4 petites sections pour savoir si notre accompagnement est adapte a votre entreprise."}
           </motion.p>
           <ul className="mt-6 space-y-3">
             {[
@@ -271,35 +280,55 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
             {q.title.filter(Boolean).join("")}
           </motion.h2>
           <motion.p variants={item} className="dx-sub">{q.subtitle}</motion.p>
-          <div role="radiogroup" aria-labelledby="dx-title" className="mt-6 grid gap-2.5">
-            {q.options.map((o) => {
-              const selected = current === o.value;
-              return (
-                <motion.button
-                  key={o.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  variants={item}
-                  whileTap={reduce ? undefined : { scale: 0.98 }}
-                  onClick={() => choose(q, o.value)}
-                  className={`dx-option ${selected ? "is-selected" : ""}`}
-                >
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block text-[0.95rem] font-bold dx-ink">{o.label}</span>
-                    {o.hint && <span className="mt-0.5 block text-xs leading-5 dx-muted">{o.hint}</span>}
-                  </span>
-                  <span className={`dx-check ${selected ? "is-on" : ""}`} aria-hidden="true">
-                    <AnimatePresence>{selected && (
-                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>
-                        <Check className="h-3.5 w-3.5" />
-                      </motion.span>
-                    )}</AnimatePresence>
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
+          {q.kind === "text" ? (
+            <motion.label variants={item} className="mt-6 block">
+              <span className="sr-only">{q.title.filter(Boolean).join("")}</span>
+              <input
+                autoFocus
+                className="dx-input"
+                maxLength={120}
+                placeholder={q.placeholder}
+                value={String(current ?? "")}
+                onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && String(current ?? "").trim()) {
+                    e.preventDefault();
+                    go(step + 1);
+                  }
+                }}
+              />
+            </motion.label>
+          ) : (
+            <div role="radiogroup" aria-labelledby="dx-title" className="mt-6 grid gap-2.5">
+              {q.options.map((o) => {
+                const selected = current === o.value;
+                return (
+                  <motion.button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    variants={item}
+                    whileTap={reduce ? undefined : { scale: 0.98 }}
+                    onClick={() => choose(q, o.value)}
+                    className={`dx-option ${selected ? "is-selected" : ""}`}
+                  >
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="block text-[0.95rem] font-bold dx-ink">{o.label}</span>
+                      {o.hint && <span className="mt-0.5 block text-xs leading-5 dx-muted">{o.hint}</span>}
+                    </span>
+                    <span className={`dx-check ${selected ? "is-on" : ""}`} aria-hidden="true">
+                      <AnimatePresence>{selected && (
+                        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>
+                          <Check className="h-3.5 w-3.5" />
+                        </motion.span>
+                      )}</AnimatePresence>
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          )}
           {q.id === "objective" && (
             <motion.label variants={item} className="mt-3 block">
               <span className="text-xs font-semibold dx-muted">Autre objectif (facultatif)</span>
@@ -377,7 +406,7 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
     return (
       <div className="text-center">
         <motion.div variants={item} className="mx-auto flex h-14 w-14 items-center justify-center rounded-full dx-check is-on"><Check className="h-7 w-7" aria-hidden="true" /></motion.div>
-        <motion.p variants={item} className="dx-kicker mt-4">{ok ? "Votre entreprise est eligible" : "Merci pour vos reponses"}</motion.p>
+        <motion.p variants={item} className="dx-kicker mt-4">{ok ? (isCabinet ? "Votre cabinet est éligible" : "Votre entreprise est eligible") : "Merci pour vos reponses"}</motion.p>
         <motion.h2 variants={item} id="dx-title" className="dx-title">
           {ok ? "Nous pouvons vous aider" : "Votre demande est bien recue"}
         </motion.h2>
@@ -398,7 +427,10 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
 
   const showNav = step > 0 && step < resultStep;
   const canBack = !(inline && step === 1);
-  const canNext = q ? Boolean(answers[q.id as keyof DiagnosticAnswers]) || (q.id === "objective" && Boolean(answers.objectiveOther?.trim())) : true;
+  const currentAnswer = q ? answers[q.id as keyof DiagnosticAnswers] : undefined;
+  const canNext = q?.kind === "text"
+    ? typeof currentAnswer === "string" && currentAnswer.trim().length > 0
+    : q ? Boolean(currentAnswer) || (q.id === "objective" && Boolean(answers.objectiveOther?.trim())) : true;
 
   const inner = (
     <>
@@ -406,8 +438,8 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
             <header className={`dx-header${inline ? " justify-center" : ""}`}>
               {inline ? (
                 <div className="w-full min-w-0 text-center">
-                  <p className="font-display text-3xl sm:text-4xl font-extrabold leading-tight dx-ink">Sommes-nous l'agence qu'il vous faut ?</p>
-                  <p className="mx-auto mt-2 max-w-xl text-lg sm:text-xl font-semibold leading-snug dx-ink">Répondez aux 4 petites questions ci-dessous pour le savoir — ça prend 1 minute.</p>
+                  <p className="font-display text-3xl sm:text-4xl font-extrabold leading-tight dx-ink">{isCabinet ? "Pouvons-nous aider votre cabinet ?" : "Sommes-nous l'agence qu'il vous faut ?"}</p>
+                  <p className="mx-auto mt-2 max-w-xl text-lg sm:text-xl font-semibold leading-snug dx-ink">{isCabinet ? "Répondez aux questions ci-dessous pour le savoir — cela prend quelques minutes." : "Répondez aux 4 petites questions ci-dessous pour le savoir — ça prend 1 minute."}</p>
                   <ArrowDown className="mx-auto mt-2 h-6 w-6 dx-ink motion-safe:animate-bounce" aria-hidden="true" />
                 </div>
               ) : <img src="/lovable-uploads/lgm-logo-light.png" alt="Agence LGM" className="h-8 w-auto" />}
@@ -421,10 +453,10 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
                   <div className="mt-1">
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="dx-ink">Section {stage.index + 1} / 4</span>
-                      <span className="dx-muted">{STAGES[stage.index]}</span>
+                      <span className="dx-muted">{stages[stage.index]}</span>
                     </div>
                     <div className="mt-2 grid grid-cols-4 gap-1" aria-hidden="true">
-                      {STAGES.map((_, i) => (
+                      {stages.map((_, i) => (
                         <span key={i} className="dx-seg">
                           <motion.span className="dx-seg-fill" initial={false} animate={{ scaleX: i < stage.index ? 1 : i === stage.index ? stage.fill : 0 }} transition={{ duration: reduce ? 0 : 0.4 }} />
                         </span>
@@ -453,7 +485,7 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
                     {sending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
                     Voir mon résultat {!sending && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
                   </button>
-                ) : q?.id === "objective" && answers.objectiveOther?.trim() ? (
+                ) : (q?.kind === "text" && canNext) || (q?.id === "objective" && answers.objectiveOther?.trim()) ? (
                   <button type="button" className="dx-btn-primary" onClick={() => go(step + 1)}>
                     Suivant <ArrowRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -464,7 +496,7 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
   );
 
   if (inline) {
-    return <div ref={panelRef} className="dx-panel dx-inline scroll-mt-24" aria-labelledby="dx-title">{inner}</div>;
+    return <div ref={panelRef} className={`dx-panel dx-inline scroll-mt-24${isCabinet ? " dx-cabinet" : ""}`} aria-labelledby="dx-title">{inner}</div>;
   }
 
   return createPortal(
@@ -478,7 +510,7 @@ const DiagnosticModal = ({ source, onClose, inline = false, variant, experimentI
         >
           <motion.div
             role="dialog" aria-modal="true" aria-labelledby="dx-title"
-            className="dx-panel"
+            className={`dx-panel${isCabinet ? " dx-cabinet" : ""}`}
             initial={{ opacity: 0, y: reduce ? 0 : 60, scale: reduce ? 1 : 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: reduce ? 0 : 40, scale: reduce ? 1 : 0.98 }}
