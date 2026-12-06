@@ -8,4 +8,5 @@ export const leadCabinetsConfig = {
   videoTitle: "Comment faire sonner le telephone de votre cabinet comptable",
   leadSource: "lead-cabinets-comptables",
   leadPath: "/lead-cabinets-comptables",
+  nonQualifiedPath: "/lead-cabinets-comptables/formation",
 } as const;

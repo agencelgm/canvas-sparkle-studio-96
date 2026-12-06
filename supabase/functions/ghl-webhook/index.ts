@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { computeDiagnosticScore } from "../_shared/diagnosticScore.ts";
-import { CABINET_GHL_SOURCE, CABINET_GHL_TAG, cabinetAcquisitionLabels, cabinetTeamLabels, computeCabinetDiagnosticScore, isCabinetLead } from "../_shared/cabinetDiagnostic.ts";
+import { CABINET_GHL_SOURCE, CABINET_GHL_TAG, cabinetAcquisitionLabels, cabinetTeamLabels, isCabinetLead } from "../_shared/cabinetDiagnostic.ts";
 import { optionLabels } from "../_shared/labels.ts";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";
 import { notifyNqInvite } from "../_shared/nqInvite.ts";
@@ -56,8 +56,10 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   const d = parsed.data;
   const a = d.answers;
-  const cabinetLead = isCabinetLead(d.sourcePage);
-  const result = cabinetLead ? computeCabinetDiagnosticScore(a) : computeDiagnosticScore(a);
+  // Page cabinets : meme formulaire, score et contrat que l'agence ; seul le tag GHL en plus.
+  const cabinetTag = isCabinetLead(d.sourcePage);
+  const cabinetLead = false;
+  const result = computeDiagnosticScore(a);
   const fullName = `${d.firstName} ${d.lastName}`.trim();
   const rangeValue: Record<string, number> = { moins_100k: 50000, "100k_200k": 150000, "200k_270k": 235000, plus_270k: 270000 };
   const budgetNormalized = a.minimum === "oui" ? 270000 : rangeValue[a.budgetRange ?? ""] ?? 0;
@@ -126,7 +128,7 @@ Deno.serve(async (req) => {
           status: statusLabel,
           programme_pilote: result.tier === "pilot",
           fb_qualifie: result.qualified ? "oui" : "non",
-          tags: ["diagnostic-site", result.qualified ? "lead-qualifie" : "lead-non-qualifie", statusLabel.replace(/_/g, "-"), ...(d.variant ? [`lp-version-${d.variant}`] : []), ...(cabinetLead ? [CABINET_GHL_TAG] : [])],
+          tags: ["diagnostic-site", result.qualified ? "lead-qualifie" : "lead-non-qualifie", statusLabel.replace(/_/g, "-"), ...(d.variant ? [`lp-version-${d.variant}`] : []), ...(cabinetTag ? [CABINET_GHL_TAG] : [])],
           ...(cabinetLead ? {
             source: CABINET_GHL_SOURCE,
             nom_cabinet: a.cabinetName ?? "",

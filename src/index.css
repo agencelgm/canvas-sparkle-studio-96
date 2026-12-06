@@ -440,9 +440,6 @@
   --cobalt-subtle: rgba(232, 121, 46, 0.13);
   --cobalt-border: rgba(232, 121, 46, 0.3);
 }
-.dx-panel.dx-cabinet { --dx-gold: 24 75% 45%; --dx-gold-soft: 24 75% 45% / 0.1; }
-.dx-cabinet .dx-btn-primary { --dx-gold: 24 75% 45%; color: hsl(24 70% 10%); }
-.dx-cabinet .dx-btn-primary:hover:not(:disabled) { background: hsl(24 75% 50%); }
 
 /* ---------- Diagnostic pop-up ---------- */
 .dx-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: hsl(220 45% 4% / 0.78); backdrop-filter: blur(6px); }

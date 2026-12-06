@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, BarChart3, Check, Megaphone, PhoneCall, Play } from "lucide-react";
 import LeadShell from "@/components/lead/LeadShell";
@@ -139,9 +138,13 @@ const CabinetVideo = () => {
 };
 
 const LeadCabinetsComptablesPage = () => {
-  const [open, setOpen] = useState(false);
   const ab = useAbTest("lead-cabinets-comptables");
-  const openForm = () => setOpen(true);
+  const openForm = () => {
+    const el = document.getElementById("formulaire");
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 16), behavior: reduce ? "auto" : "smooth" });
+  };
   const ctaLabel = ab.content.cta ?? "Voir si nous pouvons vous aider";
 
   return (
@@ -157,7 +160,7 @@ const LeadCabinetsComptablesPage = () => {
         </Helmet>
 
         <section className="section-charcoal">
-          <div className="container-wide grid items-center gap-10 py-10 md:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
+          <div className="container-wide grid items-start gap-10 py-10 md:py-16 lg:grid-cols-[1fr_minmax(420px,0.95fr)] lg:gap-14">
             <div>
               <p className="section-kicker !mb-3">Cabinets d’expertise comptable · Abidjan</p>
               <h1 className="max-w-3xl font-display text-[clamp(2.45rem,5.8vw,4.8rem)] font-extrabold leading-[0.98] text-[color:var(--cobalt-light)] [text-wrap:balance]">
@@ -174,6 +177,21 @@ const LeadCabinetsComptablesPage = () => {
                 Notre travail n’est pas de vous trouver des clients. C’est de faire sonner votre téléphone avec des prospects qualifiés : des entreprises d’Abidjan qui ont besoin d’un cabinet comptable.
               </p>
             </div>
+            <div id="formulaire" className="scroll-mt-6">
+              <DiagnosticModal
+                inline
+                source={leadCabinetsConfig.leadSource}
+                onClose={() => {}}
+                variant={ab.variant}
+                experimentId={ab.experimentId}
+                nonQualifiedPath={leadCabinetsConfig.nonQualifiedPath}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-[color:var(--cobalt-border)] bg-charcoal-soft">
+          <div className="container-narrow py-12 md:py-16">
             <CabinetVideo />
           </div>
         </section>
@@ -249,14 +267,6 @@ const LeadCabinetsComptablesPage = () => {
           </div>
         </section>
       </div>
-
-      <DiagnosticModal
-        source={open ? leadCabinetsConfig.leadSource : null}
-        onClose={() => setOpen(false)}
-        profile="cabinets"
-        variant={ab.variant}
-        experimentId={ab.experimentId}
-      />
     </LeadShell>
   );
 };

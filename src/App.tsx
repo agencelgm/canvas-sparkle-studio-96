@@ -33,6 +33,7 @@ import CabinetsComptablesPage from "./pages/CabinetsComptablesPage";
 import CabinetsMerciPage from "./pages/CabinetsMerciPage";
 import LeadAgencePage from "./pages/LeadAgencePage";
 import LeadCabinetsComptablesPage from "./pages/LeadCabinetsComptablesPage";
+import LeadCabinetsFormationPage from "./pages/LeadCabinetsFormationPage";
 import LeadAgenceRendezVousPage from "./pages/LeadAgenceRendezVousPage";
 import LeadAgenceRendezVousConfirmePage from "./pages/LeadAgenceRendezVousConfirmePage";
 import LeadAgencePilotePage from "./pages/LeadAgencePilotePage";
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="/cabinets-comptables/merci" element={<CabinetsMerciPage />} />
               <Route path="/lead-agence-marketing" element={<LeadAgencePage />} />
               <Route path="/lead-cabinets-comptables" element={<LeadCabinetsComptablesPage />} />
+              <Route path="/lead-cabinets-comptables/formation" element={<LeadCabinetsFormationPage />} />
               <Route path="/lead-agence-marketing/rendez-vous" element={<LeadAgenceRendezVousPage />} />
               <Route
                 path="/lead-agence-marketing/rendez-vous-confirme"
