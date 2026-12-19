@@ -61,7 +61,7 @@ const LeadSystemePage = () => (
             </figcaption>
           </figure>
         </div>
-        <div id="formulaire" className="scroll-mt-6">
+        <div id="formulaire" className="min-w-0 scroll-mt-6">
           <SystemeTestForm />
         </div>
       </div>
