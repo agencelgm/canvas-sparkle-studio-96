@@ -133,8 +133,16 @@ const SystemeTestForm = () => {
     v: SystemeForm[K],
   ) => {
     set(k, v);
-    if (step.choice && !isLast) {
-      clearTimer();
+    if (state === "loading") return;
+    clearTimer();
+    if (isLast) {
+      // Derniere question : l'envoi part tout seul, puis redirection vers la page merci.
+      const data = { ...f, [k]: v };
+      advanceTimer.current = window.setTimeout(() => {
+        advanceTimer.current = null;
+        void send(data);
+      }, AUTO_ADVANCE_MS);
+    } else if (step.choice) {
       const from = stepIndex;
       advanceTimer.current = window.setTimeout(() => {
         advanceTimer.current = null;
@@ -143,28 +151,32 @@ const SystemeTestForm = () => {
     }
   };
 
-  const submit = async (ev: React.FormEvent) => {
+  const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
     if (state === "loading") return;
     if (!isLast) {
       next();
       return;
     }
+    void send(f);
+  };
+
+  const send = async (form: SystemeForm) => {
     // Derniere etape : on revalide tout avant l'envoi.
-    const bad = firstInvalidStep(f, normalizePhone);
+    const bad = firstInvalidStep(form, normalizePhone);
     if (bad !== -1) {
-      setErrors(validateSystemeFields(f, systemeSteps[bad].fields, normalizePhone));
+      setErrors(validateSystemeFields(form, systemeSteps[bad].fields, normalizePhone));
       goTo(bad, bad < stepIndex ? -1 : 1);
       return;
     }
     setState("loading");
-    const phone = `${f.country} ${normalizePhone(f.phone, f.country)}`;
+    const phone = `${form.country} ${normalizePhone(form.phone, form.country)}`;
     const { data, error } = await supabase.functions.invoke("lead-systeme", {
       body: {
-        firstName: f.firstName.trim(), lastName: f.lastName.trim(), phone, email: f.email.trim(),
-        company: f.company.trim(), decisionMaker: f.decisionMaker, othersToConsult: f.othersToConsult,
-        teamSize: f.teamSize, monthlyRevenue: f.monthlyRevenue, activity: f.activity.trim(),
-        canPaySalary: f.canPaySalary,
+        firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone, email: form.email.trim(),
+        company: form.company.trim(), decisionMaker: form.decisionMaker, othersToConsult: form.othersToConsult,
+        teamSize: form.teamSize, monthlyRevenue: form.monthlyRevenue, activity: form.activity.trim(),
+        canPaySalary: form.canPaySalary,
         pageUrl: window.location.href.slice(0, 1000), utm: readUtm(),
         fbp: readFbCookie("_fbp"), fbc: readFbCookie("_fbc"),
       },
@@ -322,13 +334,11 @@ const SystemeTestForm = () => {
     <form ref={formRef} onSubmit={submit} noValidate className="min-w-0 scroll-mt-4 space-y-6 rounded-xl border border-[rgba(240,217,150,0.22)] bg-[#0d1522] p-5 md:p-7">
       <div>
         <p className="font-display text-2xl font-bold text-platinum">Recevez le système à tester</p>
-        <p className="mt-1 text-sm text-platinum/65">{total} questions courtes, moins de 2 minutes. Vous testez avant de décider quoi que ce soit.</p>
+        <p className="mt-1 text-sm text-platinum/65">Moins de 2 minutes. Vous testez avant de décider quoi que ce soit.</p>
       </div>
 
       <div>
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold text-platinum/65">
-          <span aria-live="polite">Question {stepIndex + 1} sur {total}</span>
-        </div>
+        <span className="sr-only" aria-live="polite">Question {stepIndex + 1} sur {total}</span>
         <div
           role="progressbar"
           aria-label="Avancement du formulaire"
@@ -364,9 +374,15 @@ const SystemeTestForm = () => {
             Retour
           </button>
         )}
-        <button type="submit" disabled={state === "loading"} className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight disabled:opacity-60">
-          {isLast ? (state === "loading" ? "Envoi en cours…" : "Tester le système maintenant") : "Continuer"}
-        </button>
+        {!step.choice && !isLast && (
+          <button type="submit" className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight">Continuer</button>
+        )}
+        {isLast && state === "error" && (
+          <button type="submit" className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight">Réessayer</button>
+        )}
+        {isLast && state === "loading" && (
+          <p role="status" className="flex-1 text-sm font-semibold text-platinum/80">Envoi en cours…</p>
+        )}
       </div>
 
       {state === "error" && (
