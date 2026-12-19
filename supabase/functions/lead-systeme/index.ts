@@ -80,6 +80,7 @@ Deno.serve(async (req) => {
           phone: d.phone,
           company_name: d.company,
           source: "pub-2027-systeme",
+          source_contact: qualified ? "Pub 2027 - Qualifié" : "Pub 2027 - Non qualifié",
           decideur_principal: d.decisionMaker,
           autres_personnes_a_consulter: d.othersToConsult,
           taille_equipe: d.teamSize,
