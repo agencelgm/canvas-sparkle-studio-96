@@ -135,14 +135,8 @@ const SystemeTestForm = () => {
     set(k, v);
     if (state === "loading") return;
     clearTimer();
-    if (isLast) {
-      // Derniere question : l'envoi part tout seul, puis redirection vers la page merci.
-      const data = { ...f, [k]: v };
-      advanceTimer.current = window.setTimeout(() => {
-        advanceTimer.current = null;
-        void send(data);
-      }, AUTO_ADVANCE_MS);
-    } else if (step.choice) {
+    // Derniere question : la reponse ne declenche jamais l'envoi, la personne clique sur le bouton.
+    if (!isLast && step.choice) {
       const from = stepIndex;
       advanceTimer.current = window.setTimeout(() => {
         advanceTimer.current = null;
@@ -377,11 +371,14 @@ const SystemeTestForm = () => {
         {!step.choice && !isLast && (
           <button type="submit" className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight">Continuer</button>
         )}
-        {isLast && state === "error" && (
-          <button type="submit" className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight">Réessayer</button>
-        )}
-        {isLast && state === "loading" && (
-          <p role="status" className="flex-1 text-sm font-semibold text-platinum/80">Envoi en cours…</p>
+        {isLast && (
+          <button
+            type="submit"
+            disabled={state === "loading" || !f.canPaySalary}
+            className="btn-cobalt min-w-0 flex-1 whitespace-normal leading-tight disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {state === "loading" ? "Envoi en cours…" : state === "error" ? "Réessayer" : "Recevoir le système à tester"}
+          </button>
         )}
       </div>
 
