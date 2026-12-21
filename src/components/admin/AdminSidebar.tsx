@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ClipboardCheck, FileText, FolderOpen, LayoutDashboard, LogOut, Mail, Split, Users } from "lucide-react";
+import { ClipboardCheck, ClipboardList, FileText, FolderOpen, LayoutDashboard, LogOut, Mail, Split, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 
@@ -15,6 +15,7 @@ const AdminSidebar = () => {
     { href: "/admin/qualifications", label: "Qualifications", icon: ClipboardCheck },
     { href: "/admin/test-ab", label: "Test A/B", icon: Split },
     { href: "/admin/leads-agence", label: "Leads agence", icon: Users },
+    { href: "/admin/test-systeme", label: "Test système", icon: ClipboardList },
   ];
 
   const isActive = (href: string) => {

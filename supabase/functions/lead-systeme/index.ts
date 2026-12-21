@@ -1,8 +1,9 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
 // Page "Testez le systeme" (pub 2027).
-// - TOUS les contacts partent dans GoHighLevel (qualifies et non qualifies), avec leurs reponses.
+// - TOUS les contacts sont enregistres en base (systeme_test_submissions) et partent dans GoHighLevel.
 // - Facebook "Lead" (API conversions) : uniquement si la personne dit OUI a la question des 100 000 FCFA.
 // Secrets : GHL_WEBHOOK_URL_SYSTEME (webhook entrant du workflow GHL), FACEBOOK_CAPI_TOKEN (deja en place).
 
@@ -63,6 +64,33 @@ Deno.serve(async (req) => {
     qualified ? "pub2027-qualifie" : "pub2027-non-qualifie",
     d.decisionMaker === "oui" ? "pub2027-decideur" : "pub2027-non-decideur",
   ];
+
+  // 0) Enregistrement en base avant les appels externes pour ne jamais perdre un inscrit.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  const { error: dbInsertError } = await supabase.from("systeme_test_submissions").insert({
+    id: submissionId,
+    first_name: d.firstName,
+    last_name: d.lastName,
+    full_name: fullName,
+    phone: d.phone,
+    email: d.email,
+    company: d.company,
+    decision_maker: d.decisionMaker,
+    others_to_consult: d.othersToConsult,
+    team_size: d.teamSize,
+    monthly_revenue: revenueLabel[d.monthlyRevenue] ?? d.monthlyRevenue,
+    activity: d.activity,
+    can_pay_salary: d.canPaySalary,
+    qualified,
+    page_url: d.pageUrl || null,
+    utm: d.utm,
+    ghl_status: "pending",
+    fb_status: qualified ? "pending" : "skipped_not_qualified",
+  });
+  if (dbInsertError) console.error("DB insert systeme_test_submissions", dbInsertError);
 
   // 1) GoHighLevel : tout le monde.
   let ghlStatus = "skipped_no_secret";
@@ -139,7 +167,17 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Si GHL n'a pas recu le contact, on le dit : la personne ne doit pas croire que c'est envoye.
-  if (ghlStatus !== "sent") return json({ error: "Envoi impossible", ghl: ghlStatus }, 502);
-  return json({ id: submissionId, qualified, fbEventId, fb: fbStatus });
+  if (!dbInsertError) {
+    const { error: dbUpdateError } = await supabase
+      .from("systeme_test_submissions")
+      .update({ ghl_status: ghlStatus, fb_status: fbStatus })
+      .eq("id", submissionId);
+    if (dbUpdateError) console.error("DB update systeme_test_submissions", dbUpdateError);
+  }
+
+  // Si ni la base ni GHL n'ont enregistre le contact, on signale l'echec.
+  if (dbInsertError && ghlStatus !== "sent") {
+    return json({ error: "Envoi impossible", ghl: ghlStatus }, 502);
+  }
+  return json({ id: submissionId, qualified, fbEventId, fb: fbStatus, ghl: ghlStatus });
 });

@@ -440,6 +440,73 @@ export type Database = {
         }
         Relationships: []
       }
+      systeme_test_submissions: {
+        Row: {
+          activity: string
+          can_pay_salary: string
+          company: string
+          created_at: string
+          decision_maker: string
+          email: string
+          fb_status: string | null
+          first_name: string
+          full_name: string
+          ghl_status: string | null
+          id: string
+          last_name: string
+          monthly_revenue: string
+          others_to_consult: string
+          page_url: string | null
+          phone: string
+          qualified: boolean
+          team_size: string
+          utm: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          activity: string
+          can_pay_salary: string
+          company: string
+          created_at?: string
+          decision_maker: string
+          email: string
+          fb_status?: string | null
+          first_name: string
+          full_name: string
+          ghl_status?: string | null
+          id?: string
+          last_name: string
+          monthly_revenue: string
+          others_to_consult: string
+          page_url?: string | null
+          phone: string
+          qualified?: boolean
+          team_size: string
+          utm?: NonNullable<Json>
+        }
+        Update: {
+          activity?: string
+          can_pay_salary?: string
+          company?: string
+          created_at?: string
+          decision_maker?: string
+          email?: string
+          fb_status?: string | null
+          first_name?: string
+          full_name?: string
+          ghl_status?: string | null
+          id?: string
+          last_name?: string
+          monthly_revenue?: string
+          others_to_consult?: string
+          page_url?: string | null
+          phone?: string
+          qualified?: boolean
+          team_size?: string
+          utm?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

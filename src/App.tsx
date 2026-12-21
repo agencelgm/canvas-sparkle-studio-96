@@ -42,6 +42,7 @@ import LeadAgencePilotePage from "./pages/LeadAgencePilotePage";
 import LeadAgenceFormationFacebookPage from "./pages/LeadAgenceFormationFacebookPage";
 import LeadAgenceGroupeWhatsappPage from "./pages/LeadAgenceGroupeWhatsappPage";
 import AdminLeadsAgence from "./pages/admin/AdminLeadsAgence";
+import AdminSystemeTest from "./pages/admin/AdminSystemeTest";
 
 const queryClient = new QueryClient();
 
@@ -148,6 +149,14 @@ const App = () => (
                 element={
                   <ProtectedRoute requireAdmin>
                     <AdminQualifications />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/test-systeme"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <AdminSystemeTest />
                   </ProtectedRoute>
                 }
               />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClipboardCheck, FileText, FolderOpen, Mail } from "lucide-react";
+import { ClipboardCheck, ClipboardList, FileText, FolderOpen, Mail } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,19 +8,21 @@ interface Stats {
   categories: number;
   contacts: number;
   qualifications: number;
+  systemeTests: number;
 }
 
 const AdminDashboard = () => {
-  const [stats, setStats] = useState<Stats>({ posts: 0, categories: 0, contacts: 0, qualifications: 0 });
+  const [stats, setStats] = useState<Stats>({ posts: 0, categories: 0, contacts: 0, qualifications: 0, systemeTests: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
-      const [postsRes, categoriesRes, contactsRes, qualificationsRes] = await Promise.all([
+      const [postsRes, categoriesRes, contactsRes, qualificationsRes, systemeRes] = await Promise.all([
         supabase.from("blog_posts").select("id", { count: "exact", head: true }),
         supabase.from("blog_categories").select("id", { count: "exact", head: true }),
         supabase.from("contact_submissions").select("id", { count: "exact", head: true }),
         supabase.from("qualification_submissions").select("id", { count: "exact", head: true }),
+        supabase.from("systeme_test_submissions").select("id", { count: "exact", head: true }),
       ]);
 
       setStats({
@@ -28,6 +30,7 @@ const AdminDashboard = () => {
         categories: categoriesRes.count || 0,
         contacts: contactsRes.count || 0,
         qualifications: qualificationsRes.count || 0,
+        systemeTests: systemeRes.count || 0,
       });
       setLoading(false);
     };
@@ -40,6 +43,7 @@ const AdminDashboard = () => {
     { label: "Categories", value: stats.categories, icon: FolderOpen, color: "bg-green-500" },
     { label: "Messages", value: stats.contacts, icon: Mail, color: "bg-orange-500" },
     { label: "Qualifications", value: stats.qualifications, icon: ClipboardCheck, color: "bg-purple-500" },
+    { label: "Test système", value: stats.systemeTests, icon: ClipboardList, color: "bg-sky-500" },
   ];
 
   return (
@@ -52,7 +56,7 @@ const AdminDashboard = () => {
             <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-5">
             {statCards.map((stat) => (
               <div
                 key={stat.label}
