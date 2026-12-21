@@ -1,4 +1,4 @@
-import { nextBusinessSlot } from "./businessHours.ts";
+import { nextBusinessDayAt, nextBusinessSlot } from "./businessHours.ts";
 import { hubTaskHeader, hubTaskTitle, type HubTier } from "./hubTask.ts";
 
 // Envoie un prospect qualifie a Client Growth Hub, qui cree une tache urgente pour Deborah.
@@ -88,4 +88,62 @@ export function leadFromRow(r: Row, labels: Record<string, Record<string, string
       "Version de page": r.variant ?? "",
     },
   };
+}
+
+export type SystemeHubLead = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  company: string;
+  qualified: boolean;
+  createdAt: string;
+  details: Record<string, string>;
+};
+
+/** Envoie un inscrit "Testez le systeme" a Mon Planificateur LGM (tache pour Deborah, jour ouvre suivant a 10h). */
+export async function sendSystemeLeadToHub(lead: SystemeHubLead, now = new Date()): Promise<string> {
+  const url = Deno.env.get("GROWTH_HUB_INTAKE_URL");
+  const secret = Deno.env.get("LEAD_INTAKE_SECRET");
+  if (!url || !secret) return "not_configured";
+  const due = nextBusinessDayAt(now, 10);
+  const digits = lead.phone.replace(/\D/g, "");
+  const tag = lead.qualified ? "Qualifié (100k+)" : "Non qualifié";
+  const lines = [
+    "Inscrit sur la page « Testez le système » : contacter pour proposer un rendez-vous.",
+    `Statut : ${tag}`,
+    "",
+    `Nom : ${lead.fullName}`,
+    `Entreprise : ${lead.company}`,
+    `WhatsApp : ${lead.phone} — https://wa.me/${digits}`,
+    `Email : ${lead.email}`,
+    `Formulaire rempli le : ${new Date(lead.createdAt).toLocaleString("fr-FR", { timeZone: "Africa/Abidjan" })}`,
+    "",
+    ...Object.entries(lead.details).filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`),
+  ];
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-lead-secret": secret },
+      body: JSON.stringify({
+        source_key: `lgm-systeme:${lead.id}`,
+        title: `Test système (${tag}) — ${lead.fullName}`,
+        description: lines.join("\n"),
+        priority: "urgent",
+        due_date: due.toISOString().slice(0, 10),
+        scheduled_start_at: due.toISOString(),
+        assignee_email: "deborahlgm146@gmail.com",
+      }),
+    });
+    const body = await res.text();
+    if (!res.ok) {
+      console.error(`hub intake systeme [${res.status}]: ${body}`);
+      return `error_${res.status}`;
+    }
+    try { if (JSON.parse(body)?.duplicate) return "duplicate"; } catch { /* ignore */ }
+    return "sent";
+  } catch (e) {
+    console.error("hub intake systeme", e);
+    return "error_network";
+  }
 }

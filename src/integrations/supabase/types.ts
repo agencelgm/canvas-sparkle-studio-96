@@ -452,6 +452,7 @@ export type Database = {
           first_name: string
           full_name: string
           ghl_status: string | null
+          hub_task_status: string | null
           id: string
           last_name: string
           monthly_revenue: string
@@ -474,6 +475,7 @@ export type Database = {
           first_name: string
           full_name: string
           ghl_status?: string | null
+          hub_task_status?: string | null
           id?: string
           last_name: string
           monthly_revenue: string
@@ -495,6 +497,7 @@ export type Database = {
           first_name?: string
           full_name?: string
           ghl_status?: string | null
+          hub_task_status?: string | null
           id?: string
           last_name?: string
           monthly_revenue?: string

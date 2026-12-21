@@ -14,3 +14,10 @@ export function nextBusinessSlot(now: Date): Date {
   while (slot.getUTCDay() === 0 || slot.getUTCDay() === 6) slot.setUTCDate(slot.getUTCDate() + 1);
   return slot;
 }
+
+/** Jour ouvre suivant a une heure donnee (ex. 10h Abidjan = UTC+0), lun-ven. */
+export function nextBusinessDayAt(now: Date, hour = 10): Date {
+  const slot = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, hour));
+  while (slot.getUTCDay() === 0 || slot.getUTCDay() === 6) slot.setUTCDate(slot.getUTCDate() + 1);
+  return slot;
+}

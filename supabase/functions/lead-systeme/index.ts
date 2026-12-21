@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { sendSystemeLeadToHub } from "../_shared/growthHub.ts";
 
 // Page "Testez le systeme" (pub 2027).
 // - TOUS les contacts sont enregistres en base (systeme_test_submissions) et partent dans GoHighLevel.
@@ -89,6 +90,7 @@ Deno.serve(async (req) => {
     utm: d.utm,
     ghl_status: "pending",
     fb_status: qualified ? "pending" : "skipped_not_qualified",
+    hub_task_status: "pending",
   });
   if (dbInsertError) console.error("DB insert systeme_test_submissions", dbInsertError);
 
@@ -167,10 +169,31 @@ Deno.serve(async (req) => {
     }
   }
 
+  // 3) Mon Planificateur LGM : tache pour Deborah le jour ouvre suivant a 10h.
+  const hubStatus = await sendSystemeLeadToHub({
+    id: submissionId,
+    fullName,
+    email: d.email,
+    phone: d.phone,
+    company: d.company,
+    qualified,
+    createdAt: new Date().toISOString(),
+    details: {
+      "Activité": d.activity,
+      "Décideur principal": d.decisionMaker,
+      "Autres personnes à consulter": d.othersToConsult,
+      "Taille de l'équipe": d.teamSize,
+      "Chiffre d'affaires mensuel": revenueLabel[d.monthlyRevenue] ?? d.monthlyRevenue,
+      "Peut payer 100 000 FCFA": d.canPaySalary,
+      "Page d'origine": d.pageUrl,
+      "Source pub": [d.utm.utm_source, d.utm.utm_medium, d.utm.utm_campaign, d.utm.utm_content].filter(Boolean).join(" / "),
+    },
+  });
+
   if (!dbInsertError) {
     const { error: dbUpdateError } = await supabase
       .from("systeme_test_submissions")
-      .update({ ghl_status: ghlStatus, fb_status: fbStatus })
+      .update({ ghl_status: ghlStatus, fb_status: fbStatus, hub_task_status: hubStatus })
       .eq("id", submissionId);
     if (dbUpdateError) console.error("DB update systeme_test_submissions", dbUpdateError);
   }
@@ -179,5 +202,5 @@ Deno.serve(async (req) => {
   if (dbInsertError && ghlStatus !== "sent") {
     return json({ error: "Envoi impossible", ghl: ghlStatus }, 502);
   }
-  return json({ id: submissionId, qualified, fbEventId, fb: fbStatus, ghl: ghlStatus });
+  return json({ id: submissionId, qualified, fbEventId, fb: fbStatus, ghl: ghlStatus, hub: hubStatus });
 });

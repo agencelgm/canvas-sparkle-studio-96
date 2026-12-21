@@ -83,6 +83,11 @@ const AdminSystemeTest = () => {
                         GHL : {row.ghl_status}
                       </span>
                     )}
+                    {row.hub_task_status && (
+                      <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                        Planificateur : {row.hub_task_status}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -158,7 +163,9 @@ const AdminSystemeTest = () => {
                     </div>
                     <div>
                       <dt className="text-muted-foreground">Envois</dt>
-                      <dd className="text-foreground">GHL: {selected.ghl_status || "—"} · FB: {selected.fb_status || "—"}</dd>
+                      <dd className="text-foreground">
+                        GHL: {selected.ghl_status || "—"} · FB: {selected.fb_status || "—"} · Planificateur: {selected.hub_task_status || "—"}
+                      </dd>
                     </div>
                   </div>
                 </dl>

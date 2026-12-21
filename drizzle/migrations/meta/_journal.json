@@ -50,6 +50,13 @@
       "when": 1797858839822,
       "tag": "0006_create_systeme_test_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797858979223,
+      "tag": "0007_add_hub_task_status_to_systeme_test_submissions",
+      "breakpoints": true
     }
   ]
 }
