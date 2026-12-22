@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -44,6 +45,9 @@ import LeadAgenceGroupeWhatsappPage from "./pages/LeadAgenceGroupeWhatsappPage";
 import AdminLeadsAgence from "./pages/admin/AdminLeadsAgence";
 import AdminSystemeTest from "./pages/admin/AdminSystemeTest";
 
+// Charge a la demande : la page embarque le calcul et la validation du formulaire.
+const BudgetCalculatorPage = lazy(() => import("./pages/BudgetCalculatorPage"));
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -70,6 +74,7 @@ const App = () => (
               <Route path="/blog/:slug" element={<BlogPostPage />} />
               <Route path="/cabinets-comptables" element={<CabinetsComptablesPage />} />
               <Route path="/cabinets-comptables/merci" element={<CabinetsMerciPage />} />
+              <Route path="/calculateur-budget-publicitaire" element={<Suspense fallback={null}><BudgetCalculatorPage /></Suspense>} />
               <Route path="/lead-agence-marketing" element={<LeadAgencePage />} />
               <Route path="/testez-le-systeme" element={<LeadSystemePage />} />
               <Route path="/testez-le-systeme/merci" element={<LeadSystemeMerciPage />} />

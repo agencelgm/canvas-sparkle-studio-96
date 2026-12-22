@@ -552,3 +552,16 @@
 .dx-option-tile, .grid > .dx-option { }
 .dx-scroll .space-y-3 > .dx-option + .dx-option { margin-top: .85rem; }
 .dx-flash { animation-name: dx-flash-kf; }
+
+/* ---------- Calculateur de budget publicitaire (meme theme clair que le diagnostic) ---------- */
+.bc-panel { display: block; font-size: 16px; }
+.bc-box { min-width: 0; border-radius: 1rem; padding: 1.1rem; background: hsl(var(--dx-card)); border: 1px solid hsl(var(--dx-line)); overflow-wrap: anywhere; }
+.bc-box > * + * { margin-top: .6rem; }
+.bc-box.is-ok { border-color: hsl(150 45% 38% / 0.55); background: hsl(150 45% 95%); }
+.bc-box.is-mid { border-color: hsl(var(--dx-gold) / 0.6); background: hsl(var(--dx-gold-soft)); }
+.bc-box.is-bad { border-color: hsl(4 70% 45% / 0.5); background: hsl(4 70% 96%); }
+.bc-h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.1; color: hsl(var(--dx-ink)); }
+.bc-big { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; color: hsl(var(--dx-ink)); }
+.bc-kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 1px solid hsl(var(--dx-line)); font-size: 16px; }
+.bc-kpi span { min-width: 0; color: hsl(var(--dx-muted)); }
+.bc-kpi b { flex-shrink: 0; font-weight: 800; color: hsl(var(--dx-ink)); white-space: nowrap; }

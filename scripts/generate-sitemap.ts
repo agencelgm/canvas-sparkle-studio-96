@@ -34,6 +34,7 @@ const staticEntries: Entry[] = [
   { path: "/services/logo", changefreq: "monthly", priority: "0.85" },
   { path: "/services/site-internet", changefreq: "monthly", priority: "0.85" },
   { path: "/cabinets-comptables", changefreq: "monthly", priority: "0.85" },
+  { path: "/calculateur-budget-publicitaire", changefreq: "monthly", priority: "0.8" },
   { path: "/blog", changefreq: "weekly", priority: "0.75" },
   { path: "/contact", changefreq: "monthly", priority: "0.7" },
 ];

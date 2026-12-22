@@ -35,6 +35,7 @@ const Footer = () => (
             {navLinks.map(({ href, label }) => (
               <li key={href}><Link to={href} className={linkCls}>{label}</Link></li>
             ))}
+            <li><Link to="/calculateur-budget-publicitaire" className={linkCls}>Calculateur de budget</Link></li>
           </ul>
         </nav>
 
