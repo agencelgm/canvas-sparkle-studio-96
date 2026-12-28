@@ -10,7 +10,7 @@ import { digitsOnly, phoneError } from "@/lib/promoSiteForm";
 // Questions ouvertes (regle de Kader) : ce que la personne ecrit sert a batir son site.
 // Les reponses vont au workflow GHL 944aa0e5 (webhook), qui arrete les relances WhatsApp et previent Kader.
 
-type Key = "firstName" | "phone" | "company" | "activity" | "services" | "different" | "contact" | "assets" | "style" | "domain";
+type Key = "firstName" | "phone" | "email" | "company" | "activity" | "services" | "different" | "contact" | "assets" | "style" | "domain";
 
 const questions: { k: Key; label: string; placeholder: string; textarea?: boolean; optional?: boolean }[] = [
   { k: "company", label: "Le nom de votre entreprise", placeholder: "Ex. : Boutique Awa Couture" },
@@ -36,7 +36,7 @@ const readPrefill = () => {
 const PromoSiteInfosPage = () => {
   const honeypot = useRef<HTMLInputElement>(null);
   const [f, setF] = useState<Record<Key, string>>(() => ({
-    company: "", activity: "", services: "", different: "", contact: "", assets: "", style: "", domain: "",
+    email: "", company: "", activity: "", services: "", different: "", contact: "", assets: "", style: "", domain: "",
     ...readPrefill(),
   }));
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
@@ -58,6 +58,7 @@ const PromoSiteInfosPage = () => {
     const country = f.phone.trim().startsWith("+") && !f.phone.trim().startsWith("+225") ? "" : "+225";
     const pe = country ? phoneError(f.phone, country) : f.phone.replace(/\D/g, "").length < 8 ? "Entrez un numéro WhatsApp valide." : null;
     if (pe) e.phone = pe;
+    if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Vérifiez l’adresse e-mail.";
     questions.forEach((q) => {
       if (!q.optional && f[q.k].trim().length < 2) e[q.k] = "Écrivez quelques mots ici.";
     });
@@ -93,6 +94,7 @@ const PromoSiteInfosPage = () => {
       reponses: { ...f, submission_id: id, envoi: "direct-ghl", page_url: window.location.href.slice(0, 300) },
       nom: f.firstName.trim(),
       whatsapp: phoneE164,
+      email: f.email.trim() || null,
     });
 
     let ghlOk = false;
@@ -104,6 +106,7 @@ const PromoSiteInfosPage = () => {
         body: JSON.stringify({
           first_name: f.firstName.trim(),
           phone: phoneE164,
+          email: f.email.trim(),
           company_name: f.company.trim(),
           infos_site: infos,
           source: "promo-site-47000-infos",
@@ -177,6 +180,7 @@ const PromoSiteInfosPage = () => {
                   {field("firstName", "Votre prénom", "Ex. : Awa", { autoComplete: "given-name" })}
                   {field("phone", "Votre numéro WhatsApp", "Ex. : 07 00 00 00 00", { autoComplete: "tel", type: "tel" })}
                 </div>
+                {field("email", "Votre e-mail", "Ex. : awa@gmail.com", { optional: true, autoComplete: "email", type: "email" })}
                 {questions.map((q) => field(q.k, q.label, q.placeholder, { textarea: q.textarea, optional: q.optional }))}
                 <input ref={honeypot} type="text" name="site_web" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                 {state === "error" && (
