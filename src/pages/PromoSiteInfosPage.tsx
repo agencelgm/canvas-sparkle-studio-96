@@ -111,6 +111,7 @@ const PromoSiteInfosPage = () => {
           infos_site: infos,
           source: "promo-site-47000-infos",
           submission_id: id,
+          rdv_debut: nextSlotUtc(),
         }),
       });
       ghlOk = res.ok;
@@ -199,3 +200,23 @@ const PromoSiteInfosPage = () => {
 };
 
 export default PromoSiteInfosPage;
+
+/** Prochain créneau de 15 min pour le rappel de Kader (lun-ven, 11 h - 20 h heure d'Abidjan = UTC),
+ * au moins 30 min après l'envoi. Format attendu par l'étape « Book Appointment » de GHL :
+ * MM-DD-YYYY hh:mm AM/PM, en UTC. */
+function nextSlotUtc(): string {
+  const d = new Date(Date.now() + 30 * 60 * 1000);
+  d.setUTCSeconds(0, 0);
+  const m = d.getUTCMinutes();
+  d.setUTCMinutes(Math.ceil(m / 15) * 15);
+  const ok = (x: Date) => x.getUTCDay() >= 1 && x.getUTCDay() <= 5 && x.getUTCHours() >= 11 && (x.getUTCHours() < 19 || (x.getUTCHours() === 19 && x.getUTCMinutes() <= 45));
+  if (!ok(d)) {
+    if (d.getUTCHours() >= 11) d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCHours(11, 0, 0, 0);
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  }
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  const h = d.getUTCHours();
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}-${d.getUTCFullYear()} ${p2(h12)}:${p2(d.getUTCMinutes())} ${h < 12 ? "AM" : "PM"}`;
+}
