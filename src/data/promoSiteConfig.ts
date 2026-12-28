@@ -14,6 +14,9 @@ export const promoSiteConfig = {
   // Ce qui est compris (decision de Kader, 28/12/2026).
   pagesCount: 4,
   renewalPrice: "97 000",
+  // Webhook entrant du workflow GHL « PROMO SITE 47000 » (dff367b5). Envoi direct depuis le navigateur,
+  // choisi par Kader le 28/12/2026 (la fonction lead-site-47000 n'est pas deployee faute de credits Lovable).
+  ghlWebhookUrl: "https://services.leadconnectorhq.com/hooks/bYBrfkNK5nfKneUURhX9/webhook-trigger/f44c18d1-e07a-5026-bb0b-1811337df180",
   whatsappUrl: "https://wa.me/2250798172339",
   whatsappText: "Bonjour, je veux profiter de l'offre site internet à 47 000 F.",
 } as const;

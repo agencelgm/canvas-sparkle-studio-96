@@ -42,6 +42,7 @@ const PromoSiteForm = () => {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
+  const honeypot = useRef<HTMLInputElement>(null);
   const [f, setF] = useState<PromoSiteForm>(emptyPromoForm);
   const [errors, setErrors] = useState<Partial<Record<PromoFieldKey, string>>>({});
   const [i, setI] = useState(0);
@@ -139,28 +140,62 @@ const PromoSiteForm = () => {
       fbc: readFbCookie("_fbc"),
     };
 
-    let eventId: string | null = null;
-    try {
-      const { data, error } = await supabase.functions.invoke("lead-site-47000", { body });
-      if (error || !data?.id) throw error ?? new Error("reponse vide");
-      eventId = data.fbEventId ?? null;
-    } catch {
-      // Secours : la fonction n'est pas joignable. On garde la demande en base pour ne jamais la perdre.
-      const { error } = await supabase.from("demandes_services").insert({
-        type: "site",
-        pack_selectionne: "promo-47000",
-        reponses: { ...body, fbp: undefined, fbc: undefined, secours: true },
-        nom: `${body.firstName} ${body.lastName}`.trim(),
-        whatsapp: phone,
-        email: body.email,
-      });
-      if (error) {
-        setState("error");
-        return;
-      }
-      eventId = `site47000-${crypto.randomUUID()}`;
+    // Piege a robots : un champ cache que les humains ne remplissent pas.
+    if (honeypot.current?.value) {
+      navigate(promoSiteConfig.merciPath);
+      return;
     }
-    if (eventId) firePixelSubmitApplicationOnce(eventId);
+
+    const id = crypto.randomUUID();
+    const phoneE164 = `${f.country}${digitsOnly(f.phone, f.country)}`;
+
+    // 1) On garde toujours la demande en base (aucune demande perdue).
+    const { error: dbError } = await supabase.from("demandes_services").insert({
+      type: "site",
+      pack_selectionne: "promo-47000",
+      reponses: { ...body, fbp: undefined, fbc: undefined, submission_id: id, envoi: "direct-ghl" },
+      nom: `${body.firstName} ${body.lastName}`.trim(),
+      whatsapp: phone,
+      email: body.email,
+    });
+
+    // 2) Envoi direct au webhook GoHighLevel, qui lance les WhatsApp automatiques.
+    let ghlOk = false;
+    try {
+      const res = await fetch(promoSiteConfig.ghlWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          first_name: body.firstName,
+          last_name: body.lastName,
+          full_name: `${body.firstName} ${body.lastName}`.trim(),
+          phone: phoneE164,
+          email: body.email,
+          company_name: body.company,
+          city: body.city,
+          source: promoSiteConfig.source,
+          offre_dorigine: "Promo site 47 000 F (pub)",
+          secteur_activite: body.activity,
+          besoin_clients: body.clientsNeed,
+          logo_photos_facebook: body.assets,
+          pret_cette_semaine: body.readyThisWeek,
+          tags: ["pub-site-47000", "pret-cette-semaine"],
+          page_url: body.pageUrl,
+          submission_id: id,
+          ...body.utm,
+        }),
+      });
+      ghlOk = res.ok;
+    } catch {
+      ghlOk = false;
+    }
+
+    if (dbError && !ghlOk) {
+      setState("error");
+      return;
+    }
+    firePixelSubmitApplicationOnce(`site47000-${id}`);
     navigate(promoSiteConfig.merciPath);
   };
 
@@ -200,7 +235,7 @@ const PromoSiteForm = () => {
   );
 
   return (
-    <div ref={boxRef} className="scroll-mt-6 rounded-xl border border-[color:var(--cobalt-border)] bg-[#0b1220] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.35)] md:p-7">
+    <div ref={boxRef} className="relative scroll-mt-6 rounded-xl border border-[color:var(--cobalt-border)] bg-[#0b1220] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.35)] md:p-7">
       <div className="flex items-center justify-between gap-3">
         <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-[color:var(--cobalt-light)]">
           Demande de site · {i + 1}/{total}
@@ -325,6 +360,16 @@ const PromoSiteForm = () => {
           )}
         </motion.div>
       </AnimatePresence>
+
+      <input
+        ref={honeypot}
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+      />
 
       {state === "error" && (
         <p className="mt-4 text-sm font-semibold text-[#ffb4a2]">
