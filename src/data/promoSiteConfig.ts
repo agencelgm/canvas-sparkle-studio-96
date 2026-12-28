@@ -8,8 +8,12 @@ export const promoSiteConfig = {
   normalPrice: "197 000",
   buildDays: 3,
   payDays: 7,
-  // Derniere date pour s'inscrire a l'offre (affichee sur la page).
+  // Periode des demandes (decision de Kader, 28/12/2026) : du mardi 29/12 au lundi 4/01.
+  periodLabel: "du mardi 29 décembre au lundi 4 janvier",
   deadlineLabel: "lundi 4 janvier 2027",
+  // Ce qui est compris (decision de Kader, 28/12/2026).
+  pagesCount: 4,
+  renewalPrice: "97 000",
   whatsappUrl: "https://wa.me/2250798172339",
   whatsappText: "Bonjour, je veux profiter de l'offre site internet à 47 000 F.",
 } as const;
@@ -17,14 +21,8 @@ export const promoSiteConfig = {
 // Chiffres sources (pages lues le 28/12/2026). Ne jamais ajouter un chiffre sans sa source.
 export const promoStats = [
   {
-    figure: "45 %",
-    text: "des consommateurs américains ont déjà demandé à ChatGPT ou à une autre IA de leur recommander une entreprise près de chez eux. Un an plus tôt, ils n’étaient que 6 %.",
-    source: "BrightLocal, Local Consumer Review Survey 2026",
-    href: "https://www.brightlocal.com/research/local-consumer-review-survey/",
-  },
-  {
     figure: "58 %",
-    text: "des sources utilisées par ChatGPT pour une recherche locale sont des sites d’entreprises. Facebook n’apparaît pas parmi ces sources.",
+    text: "Quand ChatGPT répond à une recherche locale, près de 6 sources sur 10 qu’il cite sont des sites d’entreprises. Facebook n’en fait pas partie.",
     source: "BrightLocal, étude des sources de ChatGPT",
     href: "https://brightlocal.com/research/uncovering-chatgpt-search-sources/",
   },
@@ -47,11 +45,15 @@ export const promoRealisations = [
 export const promoFaq = [
   {
     q: "À ce prix, est-ce un vrai site ?",
-    a: "Oui. Regardez les sites ci-dessus : ce sont des sites que nous avons bâtis pour des entreprises ivoiriennes. Le vôtre aura plusieurs pages (accueil, services, à propos, contact), s’affichera bien sur téléphone et aura un bouton WhatsApp.",
+    a: "Oui. Regardez les sites ci-dessus : ce sont des sites que nous avons bâtis pour des entreprises ivoiriennes. Le vôtre aura 4 pages (accueil, services, à propos, contact), s’affichera bien sur téléphone et aura un bouton WhatsApp.",
   },
   {
     q: "Quand est-ce que je paie ?",
-    a: "Après. Nous bâtissons votre site en 3 jours. Vous le regardez. S’il vous plaît, vous réglez 47 000 F dans les 7 jours. Passé ce délai, le site passe au tarif normal de 197 000 F.",
+    a: "Après. Nous bâtissons votre site en 3 jours. Vous le regardez. S’il vous plaît, vous réglez 47 000 F dans les 7 jours qui suivent la livraison. Passé ce délai, le site passe au tarif normal de 197 000 F.",
+  },
+  {
+    q: "Qu’est-ce qui est compris dans les 47 000 F ?",
+    a: "Un site de 4 pages (accueil, services, à propos, contact), le nom de domaine et l’hébergement pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
   },
   {
     q: "Pourquoi un prix aussi bas ?",

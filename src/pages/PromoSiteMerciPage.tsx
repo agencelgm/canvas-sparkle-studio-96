@@ -19,7 +19,7 @@ const PromoSiteMerciPage = () => (
           Notre équipe vous écrit sur WhatsApp pour confirmer les détails de votre entreprise et recevoir vos photos ou votre logo.
         </p>
         <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-platinum/85 md:text-lg">
-          Nous bâtissons ensuite votre site en {c.buildDays} jours. S’il vous plaît, vous réglez {c.promoPrice} F dans les {c.payDays} jours.
+          Nous bâtissons ensuite votre site en {c.buildDays} jours. S’il vous plaît, vous réglez {c.promoPrice} F dans les {c.payDays} jours qui suivent la livraison.
         </p>
         <a
           href={`${c.whatsappUrl}?text=${encodeURIComponent("Bonjour, je viens de faire ma demande de site internet à 47 000 F. Voici mes photos et mon logo :")}`}

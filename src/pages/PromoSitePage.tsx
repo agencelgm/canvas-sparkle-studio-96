@@ -7,9 +7,9 @@ import { absUrl } from "@/lib/site";
 
 const steps = [
   { t: "Vous remplissez la demande", b: "Cinq minutes, sur cette page. Vous nous dites ce que fait votre entreprise et ce que vos clients doivent trouver." },
-  { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: "Accueil, services, à propos, contact. Lisible sur téléphone, avec un bouton WhatsApp." },
+  { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: `${c.pagesCount} pages : accueil, services, à propos, contact. Lisible sur téléphone, avec un bouton WhatsApp. Nom de domaine et hébergement compris la première année.` },
   { t: "Vous le regardez", b: "Vous recevez le lien de votre site sur WhatsApp. Vous jugez sur pièce, pas sur une promesse." },
-  { t: `Vous payez ${c.promoPrice} F s’il vous plaît`, b: `Le paiement se fait dans les ${c.payDays} jours. Passé ce délai, le site passe au tarif normal de ${c.normalPrice} F.` },
+  { t: `Vous payez ${c.promoPrice} F s’il vous plaît`, b: `Le paiement se fait dans les ${c.payDays} jours qui suivent la livraison. Passé ce délai, le site passe au tarif normal de ${c.normalPrice} F.` },
 ];
 
 const facebookOnly = [
@@ -68,7 +68,7 @@ const PromoSitePage = () => (
     <section className="section-charcoal">
       <div className="container-wide grid items-center gap-10 py-10 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
         <div>
-          <p className="section-kicker !mb-3">Offre exceptionnelle · Côte d’Ivoire · jusqu’au {c.deadlineLabel}</p>
+          <p className="section-kicker !mb-3">Offre exceptionnelle · Côte d’Ivoire · demandes {c.periodLabel}</p>
           <h1 className="max-w-3xl font-display text-[clamp(2.4rem,5.6vw,4.8rem)] font-extrabold uppercase leading-[0.95] text-platinum [text-wrap:balance]">
             En 2027, sans site internet, votre entreprise est <span className="text-[color:var(--cobalt-light)]">en danger.</span>
           </h1>
@@ -87,7 +87,7 @@ const PromoSitePage = () => (
                 <span className="font-display text-[2.6rem] font-extrabold leading-none text-[color:var(--cobalt-light)]">{c.promoPrice} F</span>
               </p>
             </div>
-            <p className="max-w-[15rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">Vous payez seulement si le site vous plaît.</p>
+            <p className="max-w-[17rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">{c.pagesCount} pages, nom de domaine et hébergement la 1re année. Vous payez seulement si le site vous plaît.</p>
           </div>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -102,22 +102,21 @@ const PromoSitePage = () => (
     {/* 2. Les chiffres */}
     <section className="section-platinum">
       <div className="container-wide py-12 md:py-16">
-        <p className="section-kicker !text-[color:var(--cobalt-dark)]">Ce que disent les études</p>
+        <p className="section-kicker !text-[color:var(--cobalt-dark)]">Ce que dit l’étude</p>
         <h2 className="public-h3 max-w-3xl text-platinum-text">La recherche change. Les réponses viennent des sites internet.</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="mt-8 grid gap-5">
           {promoStats.map((s) => (
-            <article key={s.figure} className="rounded-lg border border-[color:var(--platinum-border)] bg-white p-6">
+            <article key={s.figure} className="grid gap-4 rounded-lg border border-[color:var(--platinum-border)] bg-white p-6 md:grid-cols-[auto_1fr] md:items-center md:gap-8">
               <p className="font-display text-6xl font-extrabold leading-none text-[color:var(--cobalt-dark)]">{s.figure}</p>
-              <p className="mt-4 text-base leading-7 text-platinum-text">{s.text}</p>
-              <a href={s.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-platinum-muted underline">
+              <div>
+                <p className="text-lg leading-8 text-platinum-text">{s.text}</p>
+                <a href={s.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-platinum-muted underline">
                 Source : {s.source} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
+                </a>
+              </div>
             </article>
           ))}
         </div>
-        <p className="mt-5 max-w-3xl text-sm leading-6 text-platinum-muted">
-          Ces études portent sur les États-Unis, où l’habitude a commencé plus tôt. Elles montrent où va la recherche : vers des réponses construites à partir de sites d’entreprises.
-        </p>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           <div className="rounded-lg border border-[color:var(--platinum-border)] p-6">
@@ -213,8 +212,9 @@ const PromoSitePage = () => (
           </p>
           <ul className="mt-6 space-y-3 border-l-2 border-[color:var(--cobalt)] pl-5">
             <li className="text-base leading-7 text-platinum/85">Réservée aux entreprises prêtes à démarrer cette semaine.</li>
-            <li className="text-base leading-7 text-platinum/85">Demandes acceptées jusqu’au {c.deadlineLabel}.</li>
-            <li className="text-base leading-7 text-platinum/85">Paiement dans les {c.payDays} jours, sinon le tarif normal s’applique.</li>
+            <li className="text-base leading-7 text-platinum/85">Demandes acceptées {c.periodLabel}.</li>
+            <li className="text-base leading-7 text-platinum/85">Paiement dans les {c.payDays} jours après la livraison, sinon le tarif normal s’applique.</li>
+            <li className="text-base leading-7 text-platinum/85">Ensuite, le renouvellement est de {c.renewalPrice} F par an.</li>
           </ul>
         </div>
         <div className="min-w-0">
