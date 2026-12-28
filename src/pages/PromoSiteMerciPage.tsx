@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
-import { MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { MessageCircle, PenLine } from "lucide-react";
 import LeadShell from "@/components/lead/LeadShell";
 import { promoSiteConfig as c } from "@/data/promoSiteConfig";
 
@@ -29,6 +30,13 @@ const PromoSiteMerciPage = () => (
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" /> Envoyer mes photos sur WhatsApp
         </a>
+        <div className="mx-auto mt-10 max-w-xl rounded-xl border border-[rgba(240,217,150,0.2)] p-5">
+          <p className="text-base font-bold text-platinum">Vous préférez ne pas appeler ?</p>
+          <p className="mt-2 text-sm leading-6 text-platinum/80">Répondez par écrit à quelques questions sur votre entreprise : nous bâtissons votre site avec vos réponses.</p>
+          <Link to={c.infosPath} className="btn-cobalt mt-4">
+            <PenLine className="h-4 w-4" aria-hidden="true" /> Donner les infos par écrit
+          </Link>
+        </div>
       </div>
     </section>
   </LeadShell>
