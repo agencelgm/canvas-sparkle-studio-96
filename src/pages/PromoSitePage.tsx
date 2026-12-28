@@ -2,12 +2,12 @@ import { Helmet } from "react-helmet-async";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import LeadShell from "@/components/lead/LeadShell";
 import PromoSiteForm from "@/components/lead/PromoSiteForm";
-import { promoFaq, promoRealisations, promoSiteConfig as c, promoStats } from "@/data/promoSiteConfig";
+import { promoClientSites, promoFaq, promoIncludes, promoRealisations, promoSiteConfig as c, promoStats } from "@/data/promoSiteConfig";
 import { absUrl } from "@/lib/site";
 
 const steps = [
   { t: "Vous remplissez la demande", b: "Cinq minutes, sur cette page. Vous nous dites ce que fait votre entreprise et ce que vos clients doivent trouver." },
-  { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: `${c.pagesCount} pages : accueil, services, à propos, contact. Lisible sur téléphone, avec un bouton WhatsApp. Nom de domaine et hébergement compris la première année.` },
+  { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: `${c.pagesCount} pages, nom de domaine, hébergement, e-mail professionnel et fiche Google Maps. Lisible sur téléphone, avec un bouton WhatsApp.` },
   { t: "Vous le regardez", b: "Vous recevez le lien de votre site sur WhatsApp. Vous jugez sur pièce, pas sur une promesse." },
   { t: `Vous payez ${c.promoPrice} F s’il vous plaît`, b: `Le paiement se fait dans les ${c.payDays} jours qui suivent la livraison. Passé ce délai, le site passe au tarif normal de ${c.normalPrice} F.` },
 ];
@@ -52,6 +52,37 @@ const AiAnswerIllustration = () => (
   </figure>
 );
 
+type SiteCard = { name: string; sector: string; img: string; url: string };
+
+const SiteGrid = ({ items }: { items: readonly SiteCard[] }) => (
+  <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {items.map((r) => (
+      <a
+        key={r.url}
+        href={r.url}
+        target="_blank"
+        rel="noreferrer"
+        className="group block overflow-hidden rounded-lg border border-[rgba(240,217,150,0.16)] bg-[#0b1220] transition-colors hover:border-[color:var(--cobalt-light)]"
+      >
+        <div className="flex items-center gap-1.5 border-b border-[rgba(240,217,150,0.12)] px-3 py-2" aria-hidden="true">
+          <span className="h-2 w-2 rounded-full bg-[#ff5f57]/70" />
+          <span className="h-2 w-2 rounded-full bg-[#febc2e]/70" />
+          <span className="h-2 w-2 rounded-full bg-[#28c840]/70" />
+          <span className="ml-2 truncate text-[11px] text-platinum/40">{r.url.replace("https://", "")}</span>
+        </div>
+        <img src={r.img} alt={`Page d’accueil du site ${r.name}`} loading="lazy" width={1100} height={694} className="aspect-[1100/694] w-full object-cover object-top" />
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-bold text-platinum">{r.name}</p>
+            <p className="truncate text-xs text-platinum/55">{r.sector}</p>
+          </div>
+          <ArrowUpRight className="h-5 w-5 shrink-0 text-[color:var(--cobalt-light)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        </div>
+      </a>
+    ))}
+  </div>
+);
+
 const PromoSitePage = () => (
   <LeadShell>
     <Helmet>
@@ -87,7 +118,7 @@ const PromoSitePage = () => (
                 <span className="font-display text-[2.6rem] font-extrabold leading-none text-[color:var(--cobalt-light)]">{c.promoPrice} F</span>
               </p>
             </div>
-            <p className="max-w-[17rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">{c.pagesCount} pages, nom de domaine et hébergement la 1re année. Vous payez seulement si le site vous plaît.</p>
+            <p className="max-w-[17rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">4 pages, domaine, hébergement, e-mail pro et fiche Google Maps. Vous payez seulement si le site vous plaît.</p>
           </div>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -143,41 +174,41 @@ const PromoSitePage = () => (
       </div>
     </section>
 
+    {/* 2b. Ce qui est compris */}
+    <section className="border-y border-[color:var(--cobalt-border)] bg-[#0d1626] text-platinum">
+      <div className="container-wide py-12 md:py-16">
+        <p className="section-kicker">Ce que vous recevez</p>
+        <h2 className="public-h3 max-w-3xl text-platinum">Pour {c.promoPrice} F, tout est compris la première année.</h2>
+        <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {promoIncludes.map((x) => (
+            <li key={x.t} className="flex gap-3 border-t border-[rgba(240,217,150,0.16)] pt-4">
+              <Check className="mt-1 h-5 w-5 shrink-0 text-[color:var(--cobalt-light)]" aria-hidden="true" />
+              <div>
+                <p className="font-display text-xl font-bold leading-tight text-platinum">{x.t}</p>
+                <p className="mt-1 text-sm leading-6 text-platinum/70">{x.b}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-sm leading-6 text-platinum/70">
+          Valeur normale : {c.normalPrice} F. Ensuite, le renouvellement est de {c.renewalPrice} F par an.
+        </p>
+      </div>
+    </section>
+
     {/* 3. Les preuves */}
     <section id="realisations" className="section-charcoal scroll-mt-4">
       <div className="container-wide py-12 md:py-16">
         <p className="section-kicker">Nos réalisations</p>
         <h2 className="public-h3 max-w-3xl text-platinum">« À ce prix, c’est un faux site. » Regardez, puis jugez.</h2>
         <p className="mt-4 max-w-2xl text-base leading-7 text-platinum/75">
-          Voici des sites que LGM a bâtis en décembre 2026 pour des entreprises ivoiriennes. Chaque site est en ligne : ouvrez-le sur votre téléphone.
+          Voici des sites que LGM a bâtis pour ses clients et pour des entreprises ivoiriennes. Chaque site est en ligne : ouvrez-le sur votre téléphone.
         </p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {promoRealisations.map((r) => (
-            <a
-              key={r.url}
-              href={r.url}
-              target="_blank"
-              rel="noreferrer"
-              className="group block overflow-hidden rounded-lg border border-[rgba(240,217,150,0.16)] bg-[#0b1220] transition-colors hover:border-[color:var(--cobalt-light)]"
-            >
-              <div className="flex items-center gap-1.5 border-b border-[rgba(240,217,150,0.12)] px-3 py-2" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-[#ff5f57]/70" />
-                <span className="h-2 w-2 rounded-full bg-[#febc2e]/70" />
-                <span className="h-2 w-2 rounded-full bg-[#28c840]/70" />
-                <span className="ml-2 truncate text-[11px] text-platinum/40">{r.url.replace("https://", "")}</span>
-              </div>
-              <img src={r.img} alt={`Page d’accueil du site ${r.name}`} loading="lazy" width={1100} height={694} className="aspect-[1100/694] w-full object-cover object-top" />
-              <div className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-lg font-bold text-platinum">{r.name}</p>
-                  <p className="truncate text-xs text-platinum/55">{r.sector}</p>
-                </div>
-                <ArrowUpRight className="h-5 w-5 shrink-0 text-[color:var(--cobalt-light)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-              </div>
-            </a>
-          ))}
-        </div>
-        <p className="mt-5 text-xs leading-5 text-platinum/50">Certaines photos de ces sites sont des illustrations. Chaque site présente une entreprise réelle.</p>
+        <h3 className="mt-10 font-display text-2xl font-bold uppercase text-[color:var(--cobalt-light)]">Les sites de nos clients</h3>
+        <SiteGrid items={promoClientSites} />
+        <h3 className="mt-12 font-display text-2xl font-bold uppercase text-[color:var(--cobalt-light)]">Des sites bâtis en décembre 2026</h3>
+        <SiteGrid items={promoRealisations} />
+        <p className="mt-5 text-xs leading-5 text-platinum/50">Certaines photos des sites de décembre sont des illustrations. Chaque site présente une entreprise réelle.</p>
       </div>
     </section>
 

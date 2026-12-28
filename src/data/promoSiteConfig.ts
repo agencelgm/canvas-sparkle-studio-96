@@ -28,6 +28,29 @@ export const promoStats = [
   },
 ] as const;
 
+// Tout ce qui est compris (offre site LGM validee par Kader, plan de janvier 2027 ; « inclus toute l'offre », 28/12/2026).
+export const promoIncludes = [
+  { t: "Un site de 4 pages", b: "Accueil, services, à propos, contact. Bien lisible sur téléphone." },
+  { t: "Nom de domaine et hébergement", b: "Votre adresse internet à votre nom, hébergée la première année." },
+  { t: "Une adresse e-mail professionnelle", b: "Du type contact@votreentreprise.com, pour inspirer confiance." },
+  { t: "Votre fiche Google Maps", b: "Nous configurons votre fiche Google (Google My Business) pour qu’on vous trouve sur la carte." },
+  { t: "Bouton WhatsApp et formulaire", b: "Vos clients vous écrivent en un clic, depuis n’importe quelle page." },
+  { t: "Référencement sur chaque page", b: "Titres, descriptions et textes pensés pour Google et les assistants IA." },
+  { t: "Un article et une modification par mois", b: "Votre site reste vivant : nous publions et mettons à jour pour vous." },
+  { t: "Un rapport chaque mois", b: "Combien de visites, combien de clics sur « Contacter »." },
+  { t: "Inscription dans 3 annuaires", b: "Pour que votre entreprise apparaisse à plusieurs endroits sur internet." },
+  { t: "Un QR code et 3 visuels", b: "Un QR code vers votre site, et 3 visuels prêts pour vos réseaux sociaux." },
+] as const;
+
+// Sites de clients de LGM, en ligne (batis sur Lovable). Captures du 28/12/2026.
+export const promoClientSites = [
+  { name: "IGEC Systèmes", sector: "Immobilier et construction", img: "/images/realisations/client-igec.webp", url: "https://www.igecsystemes.com" },
+  { name: "Prizy Côte d’Ivoire", sector: "Bons d’achat multi-enseignes", img: "/images/realisations/client-prizy.webp", url: "https://prizyci.com" },
+  { name: "SA2I Holding", sector: "Promoteur immobilier", img: "/images/realisations/client-sa2i.webp", url: "https://sa2iholding.com" },
+  { name: "BC-TA", sector: "Sécurité électronique", img: "/images/realisations/client-bcta.webp", url: "https://bctatechnologie.com" },
+  { name: "TONIQ", sector: "Complément alimentaire", img: "/images/realisations/client-toniq.webp", url: "https://toniq-ci.com" },
+] as const;
+
 // Sites batis par LGM en decembre 2026 (captures du 28/12/2026, dans public/images/realisations/).
 export const promoRealisations = [
   { name: "Cristal Hôtel", sector: "Hôtel · Gagnoa", img: "/images/realisations/cristal.webp", url: "https://cristal-gagnoa.vibepreview.app" },
@@ -53,7 +76,7 @@ export const promoFaq = [
   },
   {
     q: "Qu’est-ce qui est compris dans les 47 000 F ?",
-    a: "Un site de 4 pages (accueil, services, à propos, contact), le nom de domaine et l’hébergement pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
+    a: "Un site de 4 pages, le nom de domaine et l’hébergement, une adresse e-mail professionnelle, votre fiche Google Maps, un bouton WhatsApp, un article et une modification par mois, un rapport mensuel, 3 annuaires, un QR code et 3 visuels. Tout cela pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
   },
   {
     q: "Pourquoi un prix aussi bas ?",
