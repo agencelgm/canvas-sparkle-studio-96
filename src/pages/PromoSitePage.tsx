@@ -1,0 +1,255 @@
+import { Helmet } from "react-helmet-async";
+import { ArrowUpRight, Check, X } from "lucide-react";
+import LeadShell from "@/components/lead/LeadShell";
+import PromoSiteForm from "@/components/lead/PromoSiteForm";
+import { promoFaq, promoRealisations, promoSiteConfig as c, promoStats } from "@/data/promoSiteConfig";
+import { absUrl } from "@/lib/site";
+
+const steps = [
+  { t: "Vous remplissez la demande", b: "Cinq minutes, sur cette page. Vous nous dites ce que fait votre entreprise et ce que vos clients doivent trouver." },
+  { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: "Accueil, services, à propos, contact. Lisible sur téléphone, avec un bouton WhatsApp." },
+  { t: "Vous le regardez", b: "Vous recevez le lien de votre site sur WhatsApp. Vous jugez sur pièce, pas sur une promesse." },
+  { t: `Vous payez ${c.promoPrice} F s’il vous plaît`, b: `Le paiement se fait dans les ${c.payDays} jours. Passé ce délai, le site passe au tarif normal de ${c.normalPrice} F.` },
+];
+
+const facebookOnly = [
+  "Les informations sont noyées dans les publications",
+  "Les outils comme ChatGPT et Gemini la lisent mal",
+  "Vos clients demandent encore « vous êtes où ? », « c’est combien ? »",
+];
+const withSite = [
+  "Vos services, vos prix et votre adresse au même endroit",
+  "Une page que Google, ChatGPT et Gemini peuvent lire",
+  "Un bouton WhatsApp pour vous écrire tout de suite",
+];
+
+/** Exemple illustratif : une question posee a une IA, et la place vide d'une entreprise sans site. */
+const AiAnswerIllustration = () => (
+  <figure className="rounded-xl border border-[color:var(--cobalt-border)] bg-[#0b1220] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.35)] md:p-6">
+    <div className="flex items-center justify-between">
+      <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-platinum/55">Assistant IA</p>
+      <p className="text-[11px] font-semibold text-platinum/40">Exemple illustratif</p>
+    </div>
+    <div className="mt-4 ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[color:var(--cobalt)] px-4 py-3 text-sm font-semibold leading-6 text-[color:var(--cobalt-ink)]">
+      Trouve-moi un bon traiteur à Cocody pour un mariage.
+    </div>
+    <div className="mt-4 max-w-[92%] rounded-2xl rounded-bl-sm border border-[rgba(240,217,150,0.14)] bg-[rgba(246,248,251,0.04)] px-4 py-3 text-sm leading-6 text-platinum/85">
+      <p>Voici trois traiteurs à Cocody, d’après leurs sites internet :</p>
+      <ol className="mt-3 space-y-2">
+        {[1, 2, 3].map((n) => (
+          <li key={n} className="flex items-center gap-3">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[rgba(240,217,150,0.14)] text-xs font-bold text-[color:var(--cobalt-light)]">{n}</span>
+            <span className="h-2.5 flex-1 rounded-full bg-[rgba(246,248,251,0.14)]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold text-platinum/45">site web</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div className="mt-4 rounded-lg border border-dashed border-[#ffb4a2]/60 px-4 py-3">
+      <p className="text-sm font-bold text-[#ffb4a2]">Votre entreprise n’apparaît pas.</p>
+      <p className="mt-1 text-xs leading-5 text-platinum/60">Elle a une page Facebook, mais pas de site que l’IA peut lire.</p>
+    </div>
+  </figure>
+);
+
+const PromoSitePage = () => (
+  <LeadShell>
+    <Helmet>
+      <title>{`Site internet à ${c.promoPrice} F, prêt en ${c.buildDays} jours | LGM`}</title>
+      <meta
+        name="description"
+        content={`Offre exceptionnelle en Côte d’Ivoire : votre site internet bâti en ${c.buildDays} jours pour ${c.promoPrice} F au lieu de ${c.normalPrice} F. Vous payez seulement s’il vous plaît.`}
+      />
+      <meta name="robots" content="noindex, follow" />
+      <link rel="canonical" href={absUrl(c.path)} />
+    </Helmet>
+
+    {/* 1. Promesse */}
+    <section className="section-charcoal">
+      <div className="container-wide grid items-center gap-10 py-10 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+        <div>
+          <p className="section-kicker !mb-3">Offre exceptionnelle · Côte d’Ivoire · jusqu’au {c.deadlineLabel}</p>
+          <h1 className="max-w-3xl font-display text-[clamp(2.4rem,5.6vw,4.8rem)] font-extrabold uppercase leading-[0.95] text-platinum [text-wrap:balance]">
+            En 2027, sans site internet, votre entreprise est <span className="text-[color:var(--cobalt-light)]">en danger.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-platinum/85 md:text-lg">
+            Vos clients demandent de plus en plus à ChatGPT et à Gemini de leur trouver une entreprise.
+          </p>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-platinum/85 md:text-lg">
+            Pour répondre, ces outils lisent des sites internet. Avec une page Facebook seule, ils vous trouvent difficilement.
+          </p>
+
+          <div className="mt-7 inline-flex flex-wrap items-end gap-x-5 gap-y-2 rounded-xl border border-[color:var(--cobalt-border)] bg-[rgba(215,180,106,0.07)] px-5 py-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-platinum/60">Votre site en {c.buildDays} jours</p>
+              <p className="mt-1 flex items-baseline gap-3">
+                <span className="text-lg font-semibold text-platinum/45 line-through decoration-[#ffb4a2]/80">{c.normalPrice} F</span>
+                <span className="font-display text-[2.6rem] font-extrabold leading-none text-[color:var(--cobalt-light)]">{c.promoPrice} F</span>
+              </p>
+            </div>
+            <p className="max-w-[15rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">Vous payez seulement si le site vous plaît.</p>
+          </div>
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#demande" className="btn-cobalt">Je réserve mon site</a>
+            <a href="#realisations" className="btn-cobalt-outline">Voir les sites déjà bâtis</a>
+          </div>
+        </div>
+        <AiAnswerIllustration />
+      </div>
+    </section>
+
+    {/* 2. Les chiffres */}
+    <section className="section-platinum">
+      <div className="container-wide py-12 md:py-16">
+        <p className="section-kicker !text-[color:var(--cobalt-dark)]">Ce que disent les études</p>
+        <h2 className="public-h3 max-w-3xl text-platinum-text">La recherche change. Les réponses viennent des sites internet.</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {promoStats.map((s) => (
+            <article key={s.figure} className="rounded-lg border border-[color:var(--platinum-border)] bg-white p-6">
+              <p className="font-display text-6xl font-extrabold leading-none text-[color:var(--cobalt-dark)]">{s.figure}</p>
+              <p className="mt-4 text-base leading-7 text-platinum-text">{s.text}</p>
+              <a href={s.href} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-platinum-muted underline">
+                Source : {s.source} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+        <p className="mt-5 max-w-3xl text-sm leading-6 text-platinum-muted">
+          Ces études portent sur les États-Unis, où l’habitude a commencé plus tôt. Elles montrent où va la recherche : vers des réponses construites à partir de sites d’entreprises.
+        </p>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="rounded-lg border border-[color:var(--platinum-border)] p-6">
+            <h3 className="font-display text-2xl font-bold uppercase text-platinum-text">Une page Facebook seule</h3>
+            <ul className="mt-4 space-y-3">
+              {facebookOnly.map((t) => (
+                <li key={t} className="flex gap-3 text-base leading-6 text-platinum-muted">
+                  <X className="mt-0.5 h-5 w-5 shrink-0 text-[#c2410c]" aria-hidden="true" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-lg border-2 border-[color:var(--cobalt)] bg-white p-6">
+            <h3 className="font-display text-2xl font-bold uppercase text-platinum-text">Votre site internet</h3>
+            <ul className="mt-4 space-y-3">
+              {withSite.map((t) => (
+                <li key={t} className="flex gap-3 text-base leading-6 text-platinum-text">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--cobalt-dark)]" aria-hidden="true" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 3. Les preuves */}
+    <section id="realisations" className="section-charcoal scroll-mt-4">
+      <div className="container-wide py-12 md:py-16">
+        <p className="section-kicker">Nos réalisations</p>
+        <h2 className="public-h3 max-w-3xl text-platinum">« À ce prix, c’est un faux site. » Regardez, puis jugez.</h2>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-platinum/75">
+          Voici des sites que LGM a bâtis en décembre 2026 pour des entreprises ivoiriennes. Chaque site est en ligne : ouvrez-le sur votre téléphone.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {promoRealisations.map((r) => (
+            <a
+              key={r.url}
+              href={r.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group block overflow-hidden rounded-lg border border-[rgba(240,217,150,0.16)] bg-[#0b1220] transition-colors hover:border-[color:var(--cobalt-light)]"
+            >
+              <div className="flex items-center gap-1.5 border-b border-[rgba(240,217,150,0.12)] px-3 py-2" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-[#ff5f57]/70" />
+                <span className="h-2 w-2 rounded-full bg-[#febc2e]/70" />
+                <span className="h-2 w-2 rounded-full bg-[#28c840]/70" />
+                <span className="ml-2 truncate text-[11px] text-platinum/40">{r.url.replace("https://", "")}</span>
+              </div>
+              <img src={r.img} alt={`Page d’accueil du site ${r.name}`} loading="lazy" width={1100} height={694} className="aspect-[1100/694] w-full object-cover object-top" />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-lg font-bold text-platinum">{r.name}</p>
+                  <p className="truncate text-xs text-platinum/55">{r.sector}</p>
+                </div>
+                <ArrowUpRight className="h-5 w-5 shrink-0 text-[color:var(--cobalt-light)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              </div>
+            </a>
+          ))}
+        </div>
+        <p className="mt-5 text-xs leading-5 text-platinum/50">Certaines photos de ces sites sont des illustrations. Chaque site présente une entreprise réelle.</p>
+      </div>
+    </section>
+
+    {/* 4. La methode */}
+    <section className="section-platinum">
+      <div className="container-wide py-12 md:py-16">
+        <p className="section-kicker !text-[color:var(--cobalt-dark)]">Comment ça marche</p>
+        <h2 className="public-h3 max-w-3xl text-platinum-text">Nous bâtissons d’abord. Vous payez ensuite.</h2>
+        <ol className="mt-8 divide-y divide-[color:var(--platinum-border)] border-y border-[color:var(--platinum-border)]">
+          {steps.map((s, n) => (
+            <li key={s.t} className="grid gap-2 py-5 md:grid-cols-[90px_1fr_1.4fr] md:items-baseline md:gap-6">
+              <span className="font-display text-3xl font-extrabold text-[color:var(--cobalt-dark)]">0{n + 1}</span>
+              <h3 className="font-display text-2xl font-bold leading-tight text-platinum-text">{s.t}</h3>
+              <p className="text-base leading-7 text-platinum-muted">{s.b}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {/* 5. Pourquoi ce prix + demande */}
+    <section id="demande" className="section-charcoal scroll-mt-4">
+      <div className="container-wide grid items-start gap-10 py-12 md:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+        <div>
+          <p className="section-kicker">Pourquoi {c.promoPrice} F</p>
+          <h2 className="public-h3 text-platinum">Pour que les petites entreprises soient visibles, elles aussi.</h2>
+          <p className="mt-4 text-base leading-7 text-platinum/80">
+            Beaucoup d’agences font des sites internet à des prix que les entreprises qui ont peu de moyens ne peuvent pas payer. Notre tarif normal est de {c.normalPrice} F.
+          </p>
+          <p className="mt-3 text-base leading-7 text-platinum/80">
+            Pour lancer la nouvelle année de la bonne façon, nous faisons une offre exceptionnelle : {c.promoPrice} F. Elle n’est pas pour tout le monde.
+          </p>
+          <ul className="mt-6 space-y-3 border-l-2 border-[color:var(--cobalt)] pl-5">
+            <li className="text-base leading-7 text-platinum/85">Réservée aux entreprises prêtes à démarrer cette semaine.</li>
+            <li className="text-base leading-7 text-platinum/85">Demandes acceptées jusqu’au {c.deadlineLabel}.</li>
+            <li className="text-base leading-7 text-platinum/85">Paiement dans les {c.payDays} jours, sinon le tarif normal s’applique.</li>
+          </ul>
+        </div>
+        <div className="min-w-0">
+          <PromoSiteForm />
+        </div>
+      </div>
+    </section>
+
+    {/* 6. Questions */}
+    <section className="section-platinum">
+      <div className="container-wide max-w-4xl py-12 md:py-16">
+        <p className="section-kicker !text-[color:var(--cobalt-dark)]">Vos questions</p>
+        <h2 className="public-h3 text-platinum-text">Ce qu’on nous demande le plus.</h2>
+        <div className="mt-6 divide-y divide-[color:var(--platinum-border)] border-y border-[color:var(--platinum-border)]">
+          {promoFaq.map((q) => (
+            <details key={q.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-bold text-platinum-text">
+                {q.q}
+                <span className="text-2xl text-[color:var(--cobalt-dark)] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 max-w-3xl text-base leading-7 text-platinum-muted">{q.a}</p>
+            </details>
+          ))}
+        </div>
+        <div className="mt-8">
+          <a href="#demande" className="btn-cobalt">Je réserve mon site à {c.promoPrice} F</a>
+        </div>
+      </div>
+    </section>
+
+    {/* Bouton fixe sur telephone */}
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--cobalt-border)] bg-[#070b12]/95 p-3 backdrop-blur md:hidden">
+      <a href="#demande" className="btn-cobalt w-full justify-center">Réserver mon site à {c.promoPrice} F</a>
+    </div>
+  </LeadShell>
+);
+
+export default PromoSitePage;

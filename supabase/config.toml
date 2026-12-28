@@ -13,3 +13,5 @@ project_id = "wawscgfibbbxnvpvkwas"
     verify_jwt = false
   [functions.lead-systeme]
     verify_jwt = false
+  [functions.lead-site-47000]
+    verify_jwt = false
