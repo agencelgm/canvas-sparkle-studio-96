@@ -36,7 +36,7 @@ export const promoIncludes = [
   { t: "Votre fiche Google Maps", b: "Nous configurons votre fiche Google (Google My Business) pour qu’on vous trouve sur la carte." },
   { t: "Bouton WhatsApp et formulaire", b: "Vos clients vous écrivent en un clic, depuis n’importe quelle page." },
   { t: "Référencement sur chaque page", b: "Titres, descriptions et textes pensés pour Google et les assistants IA." },
-  { t: "Un article et une modification par mois", b: "Votre site reste vivant : nous publions et mettons à jour pour vous." },
+  { t: "Vos changements chaque mois, gratuitement", b: "Une fois par mois, vous nous dites ce qui change (prix, horaires, photos) et nous le faisons sans frais. Nous publions aussi un article." },
   { t: "Un rapport chaque mois", b: "Combien de visites, combien de clics sur « Contacter »." },
   { t: "Inscription dans 3 annuaires", b: "Pour que votre entreprise apparaisse à plusieurs endroits sur internet." },
   { t: "Un QR code et 3 visuels", b: "Un QR code vers votre site, et 3 visuels prêts pour vos réseaux sociaux." },
@@ -72,11 +72,11 @@ export const promoFaq = [
   },
   {
     q: "Quand est-ce que je paie ?",
-    a: "Après. Nous bâtissons votre site en 3 jours. Vous le regardez. S’il vous plaît, vous réglez 47 000 F dans les 7 jours qui suivent la livraison. Passé ce délai, le site passe au tarif normal de 197 000 F.",
+    a: "À la fin, quand le site vous plaît. Nous ne demandons aucun argent pour commencer. Nous bâtissons votre site en 3 jours, vous le regardez et vous demandez vos changements. S’il vous plaît, vous réglez 47 000 F dans les 7 jours qui suivent la livraison. Dès le paiement, nous branchons votre nom de domaine et le site est en ligne à votre nom. Passé 7 jours, le tarif normal de 197 000 F s’applique.",
   },
   {
     q: "Qu’est-ce qui est compris dans les 47 000 F ?",
-    a: "Un site de 4 pages, le nom de domaine et l’hébergement, une adresse e-mail professionnelle, votre fiche Google Maps, un bouton WhatsApp, un article et une modification par mois, un rapport mensuel, 3 annuaires, un QR code et 3 visuels. Tout cela pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
+    a: "Un site de 4 pages, le nom de domaine et l’hébergement, une adresse e-mail professionnelle, votre fiche Google Maps, un bouton WhatsApp, vos changements une fois par mois sans frais, un article par mois, un rapport mensuel, 3 annuaires, un QR code et 3 visuels. Tout cela pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
   },
   {
     q: "Pourquoi un prix aussi bas ?",
@@ -84,10 +84,10 @@ export const promoFaq = [
   },
   {
     q: "Pourquoi l’offre est-elle réservée à ceux qui sont prêts maintenant ?",
-    a: "Parce que nous bâtissons les sites cette semaine. Si vous pensez payer dans un ou deux mois, l’offre n’est pas faite pour vous.",
+    a: "Parce que nous bâtissons les sites cette semaine, et la construction prend 3 jours. Si vous pensez démarrer dans un ou deux mois, l’offre n’est pas faite pour vous.",
   },
   {
-    q: "Qu’est-ce que vous me demandez pour commencer ?",
-    a: "Quelques réponses sur votre entreprise dans le formulaire, puis vos photos ou votre logo si vous en avez. Notre équipe vous écrit sur WhatsApp pour le reste.",
+    q: "Est-ce que je dois payer quelque chose pour commencer ?",
+    a: "Non, rien. Nous vous demandons seulement d’être prêt cette semaine, parce que la construction prend 3 jours. Vous remplissez le formulaire, puis vous nous envoyez vos photos ou votre logo si vous en avez.",
   },
 ] as const;

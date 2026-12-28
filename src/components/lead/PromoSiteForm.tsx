@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
@@ -65,6 +65,45 @@ const PromoSiteForm = () => {
     setI(n);
     const top = boxRef.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) boxRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+
+  // Passage automatique a l'etape suivante (demande de Kader, 28/12) : sauf la derniere,
+  // ou la personne appuie elle-meme sur « Envoyer ».
+  const autoTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (autoTimer.current) window.clearTimeout(autoTimer.current);
+  }, []);
+
+  const stepValid = (n: number, form: PromoSiteForm) =>
+    Object.keys(validatePromoFields(form, promoSteps[n].fields)).length === 0;
+
+  const autoNext = (form: PromoSiteForm = f) => {
+    if (isLast || !stepValid(i, form)) return;
+    if (autoTimer.current) window.clearTimeout(autoTimer.current);
+    const from = i;
+    autoTimer.current = window.setTimeout(() => {
+      setI((cur) => (cur === from ? from + 1 : cur));
+      const top = boxRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) boxRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }, 280);
+  };
+
+  // Quand la personne quitte le dernier champ rempli de l'etape (en touchant ailleurs ou en fermant le clavier).
+  const onFieldBlur = (e: FocusEvent<HTMLElement>) => {
+    const to = e.relatedTarget as Node | null;
+    if (to && boxRef.current?.contains(to)) return;
+    autoNext();
+  };
+
+  // Touche Entree (ou « Suivant » du clavier du telephone) dans un champ d'une ligne.
+  const onFieldKey = (k: PromoFieldKey) => (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || isLast) return;
+    e.preventDefault();
+    if (stepValid(i, f)) return autoNext();
+    const fields = step.fields;
+    const nextField = fields[fields.indexOf(k) + 1];
+    if (nextField) document.getElementById(`p-${nextField}`)?.focus();
+    else next();
   };
 
   const next = () => {
@@ -136,6 +175,7 @@ const PromoSiteForm = () => {
           rows={3}
           value={f[k]}
           onChange={(e) => set(k, e.target.value)}
+          onBlur={isLast ? undefined : onFieldBlur}
           placeholder={props.placeholder}
           className={inputClass}
           aria-invalid={!!errors[k]}
@@ -146,6 +186,9 @@ const PromoSiteForm = () => {
           type={props.type ?? "text"}
           value={f[k]}
           onChange={(e) => set(k, e.target.value)}
+          onBlur={isLast ? undefined : onFieldBlur}
+          onKeyDown={onFieldKey(k)}
+          enterKeyHint={isLast ? undefined : "next"}
           placeholder={props.placeholder}
           autoComplete={props.autoComplete}
           className={inputClass}
@@ -182,6 +225,9 @@ const PromoSiteForm = () => {
               <h3 className="font-display text-2xl font-bold leading-snug text-platinum">
                 Cette offre est réservée aux entreprises prêtes à démarrer cette semaine. Êtes-vous prêt à passer à l’action maintenant ?
               </h3>
+              <p className="text-base leading-7 text-platinum/75">
+                Nous ne vous demandons aucun argent maintenant. Vous payez seulement à la fin, quand le site vous plaît. Il faut juste être prêt, parce que nous bâtissons votre site en {promoSiteConfig.buildDays} jours.
+              </p>
               <div className="grid gap-3" role="radiogroup" aria-label="Êtes-vous prêt à passer à l’action maintenant ?">
                 {[
                   { v: "oui" as const, l: "Oui, je suis prêt cette semaine" },
@@ -192,7 +238,10 @@ const PromoSiteForm = () => {
                     type="button"
                     role="radio"
                     aria-checked={f.ready === o.v}
-                    onClick={() => set("ready", o.v)}
+                    onClick={() => {
+                      set("ready", o.v);
+                      if (o.v === "oui") autoNext({ ...f, ready: "oui" });
+                    }}
                     className={`flex min-h-[54px] items-center justify-between rounded-md border px-4 py-3 text-left text-base font-semibold transition-colors ${
                       f.ready === o.v
                         ? "border-[color:var(--cobalt-light)] bg-[rgba(240,217,150,0.08)] text-platinum"

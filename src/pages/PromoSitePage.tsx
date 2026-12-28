@@ -6,10 +6,10 @@ import { promoClientSites, promoFaq, promoIncludes, promoRealisations, promoSite
 import { absUrl } from "@/lib/site";
 
 const steps = [
-  { t: "Vous remplissez la demande", b: "Cinq minutes, sur cette page. Vous nous dites ce que fait votre entreprise et ce que vos clients doivent trouver." },
+  { t: "Vous remplissez la demande", b: "Cinq minutes, sur cette page. Aucun paiement à cette étape : il faut seulement être prêt à démarrer cette semaine, parce que nous bâtissons votre site tout de suite." },
   { t: `Nous bâtissons votre site en ${c.buildDays} jours`, b: `${c.pagesCount} pages, nom de domaine, hébergement, e-mail professionnel et fiche Google Maps. Lisible sur téléphone, avec un bouton WhatsApp.` },
-  { t: "Vous le regardez", b: "Vous recevez le lien de votre site sur WhatsApp. Vous jugez sur pièce, pas sur une promesse." },
-  { t: `Vous payez ${c.promoPrice} F s’il vous plaît`, b: `Le paiement se fait dans les ${c.payDays} jours qui suivent la livraison. Passé ce délai, le site passe au tarif normal de ${c.normalPrice} F.` },
+  { t: "Vous le regardez", b: "Vous recevez le lien de votre site sur WhatsApp. Vous demandez les changements que vous voulez. Vous jugez sur pièce, pas sur une promesse." },
+  { t: `Vous payez ${c.promoPrice} F quand il vous plaît`, b: `Vous réglez dans les ${c.payDays} jours qui suivent la livraison. Dès le paiement, nous branchons votre nom de domaine : le site est en ligne à votre nom. Passé ${c.payDays} jours, le tarif normal de ${c.normalPrice} F s’applique.` },
 ];
 
 const facebookOnly = [
@@ -118,7 +118,7 @@ const PromoSitePage = () => (
                 <span className="font-display text-[2.6rem] font-extrabold leading-none text-[color:var(--cobalt-light)]">{c.promoPrice} F</span>
               </p>
             </div>
-            <p className="max-w-[17rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">4 pages, domaine, hébergement, e-mail pro et fiche Google Maps. Vous payez seulement si le site vous plaît.</p>
+            <p className="max-w-[17rem] pb-1 text-sm font-semibold leading-5 text-platinum/80">4 pages, domaine, hébergement, e-mail pro et fiche Google Maps. Rien à payer avant : vous payez quand le site vous plaît.</p>
           </div>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -244,7 +244,9 @@ const PromoSitePage = () => (
           <ul className="mt-6 space-y-3 border-l-2 border-[color:var(--cobalt)] pl-5">
             <li className="text-base leading-7 text-platinum/85">Réservée aux entreprises prêtes à démarrer cette semaine.</li>
             <li className="text-base leading-7 text-platinum/85">Demandes acceptées {c.periodLabel}.</li>
-            <li className="text-base leading-7 text-platinum/85">Paiement dans les {c.payDays} jours après la livraison, sinon le tarif normal s’applique.</li>
+            <li className="text-base leading-7 text-platinum/85">Aucun argent demandé pour commencer. Vous payez quand le site vous plaît, dans les {c.payDays} jours après la livraison, sinon le tarif normal s’applique.</li>
+            <li className="text-base leading-7 text-platinum/85">Dès le paiement, nous branchons votre nom de domaine et votre site est en ligne.</li>
+            <li className="text-base leading-7 text-platinum/85">Une fois par mois, vous nous dites ce qui change sur votre site, et nous le faisons gratuitement.</li>
             <li className="text-base leading-7 text-platinum/85">Ensuite, le renouvellement est de {c.renewalPrice} F par an.</li>
           </ul>
         </div>
