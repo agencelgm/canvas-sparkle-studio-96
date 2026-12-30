@@ -15,7 +15,7 @@ export const promoSiteConfig = {
   deadlineLabel: "lundi 4 janvier 2027",
   // Ce qui est compris (decision de Kader, 28/12/2026).
   pagesCount: 4,
-  renewalPrice: "97 000",
+  renewalPrice: "47 000",
   // Webhook entrant du workflow GHL « PROMO SITE 47000 » (dff367b5). Envoi direct depuis le navigateur,
   // choisi par Kader le 28/12/2026 (la fonction lead-site-47000 n'est pas deployee faute de credits Lovable).
   ghlWebhookUrl: "https://services.leadconnectorhq.com/hooks/bYBrfkNK5nfKneUURhX9/webhook-trigger/f44c18d1-e07a-5026-bb0b-1811337df180",
@@ -83,7 +83,7 @@ export const promoFaq = [
   },
   {
     q: "Qu’est-ce qui est compris dans les 47 000 F ?",
-    a: "Un site de 4 pages, le nom de domaine et l’hébergement, une adresse e-mail professionnelle, votre fiche Google Maps, un bouton WhatsApp, vos changements une fois par mois sans frais, un article par mois, un rapport mensuel, 3 annuaires, un QR code et 3 visuels. Tout cela pendant la première année. Ensuite, le renouvellement est de 97 000 F par an.",
+    a: "Un site de 4 pages, le nom de domaine et l’hébergement, une adresse e-mail professionnelle, votre fiche Google Maps, un bouton WhatsApp, vos changements une fois par mois sans frais, un article par mois, un rapport mensuel, 3 annuaires, un QR code et 3 visuels. Tout cela pendant la première année. Ensuite, le renouvellement est de 47 000 F par an, nom de domaine compris.",
   },
   {
     q: "Pourquoi un prix aussi bas ?",
