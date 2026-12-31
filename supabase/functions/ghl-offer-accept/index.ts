@@ -1,5 +1,5 @@
 // Envoie a GoHighLevel un prospect non qualifie qui dit oui a une offre (pilote ou formation).
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";

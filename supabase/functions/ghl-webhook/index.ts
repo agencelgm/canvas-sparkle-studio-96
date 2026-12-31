@@ -1,6 +1,6 @@
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 const LEAD_ALERT_RECIPIENTS = ["deborahlgm146@gmail.com", "agencelgm@gmail.com"];
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { computeDiagnosticScore } from "../_shared/diagnosticScore.ts";
@@ -9,7 +9,8 @@ import { optionLabels } from "../_shared/labels.ts";
 import { leadFromRow, sendLeadToHub } from "../_shared/growthHub.ts";
 import { notifyNqInvite } from "../_shared/nqInvite.ts";
 
-const opt = (vals: [string, ...string[]]) => z.enum(vals).optional();
+const opt = <T extends string>(vals: readonly [T, ...T[]]) =>
+  z.enum(vals as [T, ...T[]]).optional();
 
 const Body = z.object({
   firstName: z.string().trim().min(1).max(80),
